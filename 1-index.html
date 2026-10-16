@@ -8,40 +8,69 @@
 <link rel="icon" href="logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="topbar" id="topbar">
-  <img src="logo.jpg" alt="Thrifty Thesis Living logo" class="topbar-logo">
-  <span class="topbar-name">Thrifty Thesis Living</span>
+  <a class="brand" href="#top">
+    <img src="logo.jpg" alt="Thrifty Thesis Living logo" class="topbar-logo">
+    <span class="brand-text">
+      <span class="topbar-name">Thrifty Thesis Living</span>
+      <span class="topbar-tag">handcrafted keepsakes</span>
+    </span>
+  </a>
+  <nav class="topnav">
+    <a href="#memory-books">Memory books</a>
+    <a href="#keychains">Keychains</a>
+    <a href="#magic-mirror">Magic mirror</a>
+    <a href="#how">How to order</a>
+  </nav>
   <button class="cart-btn" id="cartBtn" aria-label="View your order">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
     <span class="cart-count" id="cartCount" hidden>0</span>
+    <span class="cart-label">Your order</span>
   </button>
 </header>
 
-<section class="hero">
+<section class="hero" id="top">
   <div class="awning" aria-hidden="true"></div>
-  <div class="hero-inner">
-    <img src="logo.jpg" alt="Thrifty Thesis Living" class="hero-logo">
-    <p class="hero-kicker">handcrafted at our little stall</p>
-    <h1 class="hero-title">Keepsakes made<br>to be kept.</h1>
-    <p class="hero-sub">Memory books · Customized keychains · Magic mirrors</p>
-    <a href="#stall" class="hero-cta">Browse the stall</a>
+  <svg class="sprig sprig-left" viewBox="0 0 120 220" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M60 210 C 55 140, 58 70, 66 10"/><path d="M62 170 C 40 160, 26 138, 24 116 C 46 122, 58 142, 62 170Z"/><path d="M63 128 C 84 120, 96 100, 97 78 C 76 84, 65 104, 63 128Z"/><path d="M64 86 C 44 78, 32 58, 31 38 C 52 44, 62 62, 64 86Z"/></g></svg>
+  <svg class="sprig sprig-right" viewBox="0 0 120 220" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M60 210 C 55 140, 58 70, 66 10"/><path d="M62 170 C 40 160, 26 138, 24 116 C 46 122, 58 142, 62 170Z"/><path d="M63 128 C 84 120, 96 100, 97 78 C 76 84, 65 104, 63 128Z"/><path d="M64 86 C 44 78, 32 58, 31 38 C 52 44, 62 62, 64 86Z"/></g></svg>
+
+  <div class="hero-inner container">
+    <div class="hero-copy">
+      <p class="kicker">handcrafted at our little stall</p>
+      <h1 class="hero-title">Thrifty Thesis<br>Living</h1>
+      <p class="script hero-script">Keepsakes made to be kept.</p>
+      <p class="hero-sub">Memory books · Customized keychains · Magic mirrors<br>made by hand, made for your people.</p>
+      <div class="hero-ctas">
+        <a href="#memory-books" class="btn btn-solid">Browse the stall</a>
+        <a href="#how" class="btn btn-outline">How ordering works</a>
+      </div>
+      <p class="hero-note"><span class="hero-note-icon">✿</span> Thoughtfully made for moments that matter</p>
+    </div>
+    <div class="hero-art">
+      <div class="arch">
+        <img src="logo.jpg" alt="Thrifty Thesis Living" class="hero-logo">
+      </div>
+      <div class="quote-card"><span class="script">Made by hand,<br>made for you.</span></div>
+    </div>
   </div>
   <div class="bunting" aria-hidden="true"></div>
 </section>
 
 <main id="stall">
 
-  <section class="section" id="memory-books">
+  <section class="section container" id="memory-books">
     <div class="section-head">
+      <p class="kicker">from the shelf</p>
       <h2>Memory Books</h2>
-      <p>Handbound books for your favourite people. Pick a size, tell us the occasion — we make it yours.</p>
+      <p class="script section-script">their story, handbound</p>
+      <p class="section-sub">Handbound books for your favourite people. Pick a size, tell us the occasion — we make it yours.</p>
     </div>
-    <div class="card-grid" data-group="Memory Book">
+    <div class="card-grid three">
       <article class="card" data-item="Memory Book — Small" data-price="149">
         <div class="card-img"><img src="memory-book.jpg" alt="Small memory book" loading="lazy"><span class="badge">Pocket size</span></div>
         <div class="card-body">
@@ -69,55 +98,63 @@
     </div>
   </section>
 
-  <section class="section alt" id="keychains">
-    <div class="section-head">
-      <h2>Customized Keychains</h2>
-      <p>Names, dates, tiny inside jokes — engraved and finished by hand.</p>
-    </div>
-    <div class="card-grid" data-group="Keychain">
-      <article class="card" data-item="Customized Keychain" data-price="99">
-        <div class="card-img"><img src="keychain.jpg" alt="Customized keychain" loading="lazy"><span class="badge">Made to order</span></div>
-        <div class="card-body">
-          <h3>Name Keychain</h3>
-          <p class="card-note">Your name or word, hand-finished on wood.</p>
-          <div class="card-foot"><span class="price">₹99</span><button class="add-btn">Add to order</button></div>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" id="magic-mirror">
-    <div class="section-head">
-      <h2>Magic Mirror</h2>
-      <p>A mirror by day, a glowing photo frame by night. Bring us a photo — we do the rest.</p>
-    </div>
-    <div class="card-grid" data-group="Magic Mirror">
-      <article class="card" data-item="Magic Mirror" data-price="499">
-        <div class="card-img"><img src="magic-mirror.jpg" alt="Magic mirror" loading="lazy"><span class="badge">Lights up</span></div>
-        <div class="card-body">
-          <h3>Magic Mirror</h3>
-          <p class="card-note">Your photo hidden inside a warm-lit mirror.</p>
-          <div class="card-foot"><span class="price">₹499</span><button class="add-btn">Add to order</button></div>
-        </div>
-      </article>
+  <section class="section container" id="keychains">
+    <div class="feature">
+      <div class="feature-art">
+        <img src="keychain.jpg" alt="Customized keychain" loading="lazy">
+        <span class="badge">Made to order</span>
+      </div>
+      <div class="feature-copy card" data-item="Customized Keychain" data-price="99">
+        <p class="kicker">carry it everywhere</p>
+        <h2>Customized Keychains</h2>
+        <p class="script section-script">names, dates, tiny inside jokes</p>
+        <p class="section-sub">Your name or word, engraved and hand-finished on wood. Tell us exactly what it should say in the customisation note.</p>
+        <div class="card-foot"><span class="price">₹99</span><button class="add-btn">Add to order</button></div>
+      </div>
     </div>
   </section>
 
-  <section class="how">
-    <h2>How ordering works</h2>
-    <ol>
-      <li><strong>Pick</strong> your items and add them to your order.</li>
-      <li><strong>Tell us</strong> your customisation — names, dates, photos, occasion.</li>
-      <li><strong>Place the order.</strong> It reaches the stall, and we confirm with you.</li>
-    </ol>
+  <section class="section container" id="magic-mirror">
+    <div class="feature flip">
+      <div class="feature-art">
+        <img src="magic-mirror.jpg" alt="Magic mirror" loading="lazy">
+        <span class="badge">Lights up</span>
+      </div>
+      <div class="feature-copy card" data-item="Magic Mirror" data-price="499">
+        <p class="kicker">the showstopper</p>
+        <h2>Magic Mirror</h2>
+        <p class="script section-script">a mirror by day, a glowing photo by night</p>
+        <p class="section-sub">Your photo hidden inside a warm-lit mirror. Bring us the photo — we do the rest.</p>
+        <div class="card-foot"><span class="price">₹499</span><button class="add-btn">Add to order</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how container" id="how">
+    <div class="section-head center">
+      <p class="kicker">simple as it should be</p>
+      <h2>How ordering works</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="step-num">1</span><h3>Pick</h3><p>Add your items to your order — sizes, quantities, everything.</p></div>
+      <div class="step"><span class="step-num">2</span><h3>Tell us</h3><p>Your customisation — names, dates, photos, occasion.</p></div>
+      <div class="step"><span class="step-num">3</span><h3>Place the order</h3><p>It reaches the stall, and we confirm with you.</p></div>
+    </div>
   </section>
 
 </main>
 
 <footer class="footer">
   <img src="logo.jpg" alt="" class="footer-logo">
-  <p>Thrifty Thesis Living</p>
-  <p class="footer-small">Handmade with love · Find us at the stall</p>
+  <p class="footer-name">Thrifty Thesis Living</p>
+  <p class="script footer-script">handmade with love</p>
+  <nav class="footer-nav">
+    <a href="#memory-books">Memory books</a>
+    <a href="#keychains">Keychains</a>
+    <a href="#magic-mirror">Magic mirror</a>
+    <a href="#how">How to order</a>
+  </nav>
+  <p class="footer-small">Find us at the stall · Prices confirmed when you order</p>
 </footer>
 
 <div class="drawer-overlay" id="drawerOverlay" hidden></div>
