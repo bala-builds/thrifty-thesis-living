@@ -16,6 +16,13 @@ const orderForm = document.getElementById('orderForm');
 const orderView = document.getElementById('orderView');
 const successView = document.getElementById('successView');
 
+const THUMBS = {
+  'Memory Book — Small':'memory-book-small.jpg',
+  'Memory Book — Medium':'memory-book-medium.jpg',
+  'Memory Book — Large':'memory-book-large.jpg',
+  'Customized Keychain':'keychain.jpg',
+  'Magic Mirror':'magic-mirror.jpg',
+};
 const rupee = n => '₹' + n.toLocaleString('en-IN');
 
 // top bar shadow
@@ -55,7 +62,7 @@ function renderCart(){
   for (const [name, v] of items){
     total += v.price * v.qty;
     const li = document.createElement('li');
-    li.innerHTML = `<span class="li-name">${name}</span>
+    li.innerHTML = `<img class="li-thumb" src="${THUMBS[name]}" alt=""><span class="li-name">${name}</span>
       <span class="li-qty">
         <button data-act="dec" aria-label="Remove one">−</button>
         <span>${v.qty}</span>
