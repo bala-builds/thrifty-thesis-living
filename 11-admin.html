@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stall Admin — Thrifty Thesis Living</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Karla:wght@400;500;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:var(--cream-2)}
+.admin-wrap{max-width:1000px;margin:0 auto;padding:28px 4% 80px}
+.admin-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.admin-head img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--sage-soft)}
+.admin-head h1{font-family:var(--serif);font-size:1.6rem;color:var(--forest-deep)}
+.admin-head span{display:block;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.login-card{max-width:420px;margin:80px auto;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:34px 32px;text-align:center}
+.login-card h2{font-family:var(--serif);color:var(--forest-deep);margin-bottom:6px}
+.login-card p{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+.login-card input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-family:var(--sans);font-size:1rem;margin-bottom:14px}
+.login-card input:focus{outline:2px solid var(--gold);border-color:transparent}
+.login-err{color:#A33;font-size:.86rem;min-height:1.2em;margin-top:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.tab-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 20px;font-family:var(--sans);font-weight:700;font-size:.88rem;color:var(--forest);cursor:pointer}
+.tab-btn.active{background:var(--forest);color:#F6F3E8;border-color:var(--forest)}
+.panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:26px}
+.panel h2{font-family:var(--serif);color:var(--forest-deep);font-size:1.4rem;margin-bottom:16px}
+.prow{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:none}
+.prow img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--cream-2)}
+.pfields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pfields label,.cform label{display:flex;flex-direction:column;gap:4px;font-size:.75rem;font-weight:700;color:var(--forest)}
+.pfields input,.pfields select,.pfields textarea,.cform input,.cform textarea{
+  border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-family:var(--sans);font-size:.9rem;background:var(--cream);
+}
+.pfields .wide{grid-column:1/-1}
+.prow-actions{display:flex;flex-direction:column;gap:8px}
+.mini-btn{border:none;border-radius:999px;padding:9px 16px;font-family:var(--sans);font-weight:700;font-size:.8rem;cursor:pointer;background:var(--forest);color:#F6F3E8}
+.mini-btn.ghost{background:none;border:1px solid var(--line);color:var(--forest)}
+.mini-btn.danger{background:#FBEBE9;color:#A33}
+.mini-btn:disabled{opacity:.5;cursor:default}
+.add-btn-row{margin-top:18px}
+.cform{display:flex;flex-direction:column;gap:14px;max-width:640px}
+.faq-row{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
+table.resp{width:100%;border-collapse:collapse;font-size:.85rem}
+table.resp th{text-align:left;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--line)}
+table.resp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink)}
+.status-line{font-size:.85rem;color:var(--muted);margin-top:14px;min-height:1.4em}
+.status-line.ok{color:var(--forest)}
+.status-line.err{color:#A33}
+.api-warn{background:#FFF7E0;border:1px solid #E7D9A0;border-radius:12px;padding:12px 16px;font-size:.86rem;color:#6B5A1E;margin-bottom:16px}
+@media (max-width:700px){.pfields{grid-template-columns:1fr}.prow{grid-template-columns:48px 1fr}.prow-actions{grid-column:1/-1;flex-direction:row}}
+</style>
+</head>
+<body>
+<div class="admin-wrap">
+  <div class="admin-head">
+    <img src="logo.jpg" alt="">
+    <div><h1>Stall Admin</h1><span>Thrifty Thesis Living</span></div>
+  </div>
+
+  <div class="login-card" id="loginCard">
+    <h2>Admin login</h2>
+    <p>Enter the admin token.</p>
+    <input type="password" id="tokenInput" placeholder="Admin token" autocomplete="off">
+    <button class="mini-btn" id="loginBtn" style="width:100%">Log in</button>
+    <p class="login-err" id="loginErr"></p>
+  </div>
+
+  <div id="adminApp" hidden>
+    <div class="api-warn" id="apiWarn" hidden>The store endpoint is not configured in store.js yet (TTL_API empty). Editing starts working as soon as the deployed URL is pasted there.</div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="products">Products</button>
+      <button class="tab-btn" data-tab="content">Site content</button>
+      <button class="tab-btn" data-tab="orders">Orders</button>
+      <button class="tab-btn" data-tab="queries">Queries</button>
+    </div>
+
+    <div class="panel" id="tab-products">
+      <h2>Products</h2>
+      <div id="productList"></div>
+      <div class="add-btn-row"><button class="mini-btn" id="addProductBtn">+ Add product</button></div>
+      <p class="status-line" id="prodStatus"></p>
+    </div>
+
+    <div class="panel" id="tab-content" hidden>
+      <h2>Site content</h2>
+      <div class="cform">
+        <label>WhatsApp number (orders & queries go here)<input id="c_whatsapp" placeholder="91XXXXXXXXXX"></label>
+        <label>WhatsApp display text<input id="c_whatsapp_display" placeholder="+91 …"></label>
+        <label>Instagram<input id="c_instagram" placeholder="@yourhandle"></label>
+        <label>Email<input id="c_email" placeholder="you@gmail.com"></label>
+        <label>Stall location<input id="c_location" placeholder="Area, landmark"></label>
+        <label>About us story<textarea id="c_about_story" rows="5"></textarea></label>
+        <h2 style="margin-top:10px">Customer reviews</h2>
+        <div id="reviewEdit" class="cform"></div>
+        <button class="mini-btn ghost" id="addReviewBtn" type="button" style="align-self:flex-start">+ Add review</button>
+        <h2 style="margin-top:10px">FAQs</h2>
+        <div id="faqEdit" class="cform"></div>
+        <button class="mini-btn ghost" id="addFaqBtn" type="button" style="align-self:flex-start">+ Add FAQ</button>
+        <button class="mini-btn" id="saveContentBtn" type="button" style="align-self:flex-start">Save all content</button>
+        <p class="status-line" id="contentStatus"></p>
+      </div>
+    </div>
+
+    <div class="panel" id="tab-orders" hidden>
+      <h2>Orders <button class="mini-btn ghost" id="reloadOrders" style="margin-left:10px">Refresh</button></h2>
+      <div id="ordersWrap"><p class="status-line">Loading…</p></div>
+    </div>
+
+    <div class="panel" id="tab-queries" hidden>
+      <h2>Queries <button class="mini-btn ghost" id="reloadQueries" style="margin-left:10px">Refresh</button></h2>
+      <div id="queriesWrap"><p class="status-line">Loading…</p></div>
+    </div>
+  </div>
+</div>
+
+<script src="store.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let token = sessionStorage.getItem('ttl_admin_token') || '';
+let store = { products: [], content: {} };
+
+function status(el, msg, cls) { el.textContent = msg; el.className = 'status-line ' + (cls || ''); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ---------- auth ----------
+async function tryLogin(t) {
+  const list = await TTL.adminList(t);
+  if (list && list.ok) return true;
+  throw new Error(list && list.error || 'check failed');
+}
+$('#loginBtn').onclick = async () => {
+  const t = $('#tokenInput').value.trim();
+  if (!t) return;
+  $('#loginErr').textContent = 'Checking…';
+  try { await tryLogin(t); token = t; sessionStorage.setItem('ttl_admin_token', t); boot(); }
+  catch(e) { $('#loginErr').textContent = 'Wrong token (or endpoint unreachable).'; }
+};
+
+// ---------- data ----------
+async function reloadStore() {
+  store = await TTL.refresh();
+}
+async function saveAndConfirm(fn, statusEl, msg) {
+  status(statusEl, 'Saving…');
+  try { await fn(); await sleep(1500); await reloadStore(); status(statusEl, msg || 'Saved ✓', 'ok'); renderProducts(); renderContentForm(); }
+  catch(e) { status(statusEl, 'Save failed: ' + e.message, 'err'); }
+}
+
+// ---------- products tab ----------
+function imageUploadButton(p, imgEl) {
+  const wrap = document.createElement('div');
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+  const btn = document.createElement('button'); btn.className = 'mini-btn ghost'; btn.textContent = 'Upload photo'; btn.type = 'button';
+  btn.onclick = () => inp.click();
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    btn.disabled = true; btn.textContent = 'Uploading…';
+    try {
+      const b64 = await resizeImage(f, 1200, 0.82);
+      const upload_id = 'u' + Date.now().toString(36);
+      await TTL.admin('adminUploadImage', token, { upload_id, filename: f.name, mime: 'image/jpeg', b64 });
+      let url = null;
+      for (let i = 0; i < 10 && !url; i++) {
+        await sleep(1500);
+        const r = await TTL.adminGetUpload(token, upload_id);
+        if (r && r.ok) url = r.url;
+      }
+      if (!url) throw new Error('upload not confirmed');
+      p.image = url; if (imgEl) imgEl.src = url;
+      btn.textContent = 'Photo ready ✓';
+    } catch(e) { btn.textContent = 'Upload failed'; }
+    btn.disabled = false;
+  };
+  wrap.append(btn, inp);
+  return wrap;
+}
+
+function resizeImage(file, maxDim, quality) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      res(c.toDataURL('image/jpeg', quality).split(',')[1]);
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function productRow(p) {
+  const row = document.createElement('div'); row.className = 'prow';
+  const img = document.createElement('img'); img.src = p.image || 'logo.jpg'; img.alt = '';
+  const fields = document.createElement('div'); fields.className = 'pfields';
+  const mk = (label, val, key, wide) => {
+    const l = document.createElement('label'); l.textContent = label; if (wide) l.className = 'wide';
+    const i = document.createElement('input'); i.value = val == null ? '' : val;
+    i.oninput = () => p[key] = i.value;
+    l.appendChild(i); return l;
+  };
+  fields.append(
+    mk('Name', p.name, 'name'),
+    (() => { const l = document.createElement('label'); l.textContent = 'Price ₹';
+      const i = document.createElement('input'); i.type = 'number'; i.value = p.price;
+      i.oninput = () => p.price = Number(i.value) || 0; l.appendChild(i); return l; })(),
+    mk('Badge', p.badge, 'badge'),
+    (() => { const l = document.createElement('label'); l.textContent = 'Category';
+      const s = document.createElement('select');
+      [['books','Memory Books'],['keychains','Keychains'],['mirrors','Magic Mirrors']].forEach(([v,t]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = t; if (p.category === v) o.selected = true; s.appendChild(o);
+      });
+      s.onchange = () => p.category = s.value; l.appendChild(s); return l; })(),
+    mk('Description', p.note, 'note', true),
+  );
+  const vis = document.createElement('label'); vis.className = 'wide';
+  const vc = document.createElement('input'); vc.type = 'checkbox'; vc.checked = p.visible !== 'no';
+  vc.onchange = () => p.visible = vc.checked ? 'yes' : 'no';
+  vis.append(vc, document.createTextNode(' Visible on site'));
+  fields.appendChild(vis);
+  const actions = document.createElement('div'); actions.className = 'prow-actions';
+  const save = document.createElement('button'); save.className = 'mini-btn'; save.textContent = 'Save';
+  save.onclick = () => saveAndConfirm(() => TTL.admin('adminSaveProduct', token, p), $('#prodStatus'), 'Product saved ✓');
+  const del = document.createElement('button'); del.className = 'mini-btn danger'; del.textContent = 'Delete';
+  del.onclick = () => { if (confirm('Delete "' + p.name + '"?')) saveAndConfirm(() => TTL.admin('adminDeleteProduct', token, {id: p.id}), $('#prodStatus'), 'Deleted ✓'); };
+  actions.append(save, del, imageUploadButton(p, img));
+  row.append(img, fields, actions);
+  return row;
+}
+
+function renderProducts() {
+  const list = $('#productList'); list.innerHTML = '';
+  store.products.forEach(p => list.appendChild(productRow(p)));
+}
+$('#addProductBtn').onclick = () => {
+  store.products.push({ id: 'p' + Date.now().toString(36), name: 'New product', category: 'books',
+    price: 0, badge: '', note: '', image: 'logo.jpg', visible: 'yes', sort: store.products.length + 1 });
+  renderProducts();
+};
+
+// ---------- content tab ----------
+function renderContentForm() {
+  const c = store.content || {};
+  $('#c_whatsapp').value = c.whatsapp || '';
+  $('#c_whatsapp_display').value = c.whatsapp_display || '';
+  $('#c_instagram').value = c.instagram || '';
+  $('#c_email').value = c.email || '';
+  $('#c_location').value = c.location || '';
+  $('#c_about_story').value = c.about_story || '';
+  const wrap = $('#faqEdit'); wrap.innerHTML = '';
+  let faqs = [];
+  try { faqs = JSON.parse(c.faqs || '[]'); } catch(e) {}
+  faqs.forEach(f => wrap.appendChild(faqRow(f)));
+  const rwrap = $('#reviewEdit'); rwrap.innerHTML = '';
+  let reviews = [];
+  try { reviews = JSON.parse(c.reviews || '[]'); } catch(e) {}
+  reviews.forEach(r => rwrap.appendChild(reviewRow(r)));
+}
+function reviewRow(r) {
+  const d = document.createElement('div'); d.className = 'faq-row';
+  const n = document.createElement('input'); n.placeholder = 'Customer name'; n.value = r.name || '';
+  const q = document.createElement('textarea'); q.rows = 2; q.placeholder = 'Their words (real quotes only)'; q.value = r.quote || '';
+  const rm = document.createElement('button'); rm.className = 'mini-btn danger'; rm.textContent = 'Remove'; rm.type = 'button';
+  rm.style.justifySelf = 'start';
+  rm.onclick = () => d.remove();
+  d.append(n, q, rm);
+  return d;
+}
+$('#addReviewBtn').onclick = () => $('#reviewEdit').appendChild(reviewRow({}));
+function faqRow(f) {
+  const d = document.createElement('div'); d.className = 'faq-row';
+  const q = document.createElement('input'); q.placeholder = 'Question'; q.value = f.q || '';
+  const a = document.createElement('textarea'); a.rows = 2; a.placeholder = 'Answer'; a.value = f.a || '';
+  const rm = document.createElement('button'); rm.className = 'mini-btn danger'; rm.textContent = 'Remove'; rm.type = 'button';
+  rm.style.justifySelf = 'start';
+  rm.onclick = () => d.remove();
+  d.append(q, a, rm);
+  return d;
+}
+$('#addFaqBtn').onclick = () => $('#faqEdit').appendChild(faqRow({}));
+$('#saveContentBtn').onclick = () => {
+  const faqs = [...document.querySelectorAll('#faqEdit .faq-row')].map(r => ({
+    q: r.querySelector('input').value.trim(), a: r.querySelector('textarea').value.trim(),
+  })).filter(f => f.q && f.a);
+  const reviews = [...document.querySelectorAll('#reviewEdit .faq-row')].map(r => ({
+    name: r.querySelector('input').value.trim(), quote: r.querySelector('textarea').value.trim(), stars: 5,
+  })).filter(r => r.name && r.quote);
+  const sets = [
+    ['whatsapp', $('#c_whatsapp').value.trim()],
+    ['whatsapp_display', $('#c_whatsapp_display').value.trim()],
+    ['instagram', $('#c_instagram').value.trim()],
+    ['email', $('#c_email').value.trim()],
+    ['location', $('#c_location').value.trim()],
+    ['about_story', $('#c_about_story').value.trim()],
+    ['faqs', JSON.stringify(faqs)],
+    ['reviews', JSON.stringify(reviews)],
+  ];
+  saveAndConfirm(async () => {
+    for (const [key, value] of sets) await TTL.admin('adminSetContent', token, { key, value });
+  }, $('#contentStatus'), 'Content saved ✓');
+};
+
+// ---------- orders & queries ----------
+function renderResponses(wrap, rows, cols) {
+  if (!rows.length) { wrap.innerHTML = '<p class="status-line">Nothing yet.</p>'; return; }
+  const t = document.createElement('table'); t.className = 'resp';
+  const head = document.createElement('tr');
+  cols.forEach(c => { const th = document.createElement('th'); th.textContent = c[0]; head.appendChild(th); });
+  t.appendChild(head);
+  rows.slice().reverse().forEach(r => {
+    const tr = document.createElement('tr');
+    cols.forEach(c => { const td = document.createElement('td'); td.textContent = r[c[1]] == null ? '' : r[c[1]]; tr.appendChild(td); });
+    t.appendChild(tr);
+  });
+  wrap.innerHTML = ''; wrap.appendChild(t);
+}
+async function loadResponses() {
+  const list = await TTL.adminList(token);
+  if (list && list.ok) {
+    renderResponses($('#ordersWrap'), list.orders, [['When','ts'],['Order ID','order_id'],['Name','name'],['Phone','phone'],['Items','items_json'],['Total','total'],['Notes','notes']]);
+    renderResponses($('#queriesWrap'), list.queries, [['When','ts'],['Name','name'],['Contact','contact'],['Message','message']]);
+  } else {
+    $('#ordersWrap').innerHTML = '<p class="status-line err">Could not load (bad token or endpoint down).</p>';
+  }
+}
+$('#reloadOrders').onclick = loadResponses;
+$('#reloadQueries').onclick = loadResponses;
+
+// ---------- tabs ----------
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+  ['products','content','orders','queries'].forEach(t => $('#tab-' + t).hidden = t !== b.dataset.tab);
+  if (b.dataset.tab === 'orders' || b.dataset.tab === 'queries') loadResponses();
+});
+
+// ---------- boot ----------
+async function boot() {
+  $('#loginCard').hidden = true;
+  $('#adminApp').hidden = false;
+  if (!TTL_API) $('#apiWarn').hidden = false;
+  try { await reloadStore(); renderProducts(); renderContentForm(); }
+  catch(e) { status($('#prodStatus'), 'Could not load store data: ' + e.message, 'err'); }
+}
+if (token) { $('#loginCard').hidden = true; $('#adminApp').hidden = false;
+  tryLogin(token).then(boot).catch(() => { sessionStorage.removeItem('ttl_admin_token'); location.reload(); }); }
+</script>
+</body>
+</html>
