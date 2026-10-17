@@ -38,6 +38,7 @@
     <a href="#faqs">FAQ</a>
     <a href="#contact">Contact</a>
     <a href="order.html">Order now</a>
+    <a href="track.html">Track order</a>
   </nav>
   <button class="cart-btn" id="cartBtn" aria-label="View your order">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
@@ -342,12 +343,9 @@
     <ul class="order-list" id="orderList"></ul>
     <p class="empty-note" id="emptyNote">Nothing here yet — add something from the stall.</p>
     <div class="order-total" id="orderTotalRow" hidden><span>Total</span><strong id="orderTotal">₹0</strong></div>
-    <form id="orderForm" class="order-form" hidden>
-      <label>Your name<input type="text" id="custName" required autocomplete="name" placeholder="e.g. Varshitha"></label>
-      <label>Phone number<input type="tel" id="custPhone" required autocomplete="tel" inputmode="tel" placeholder="So we can confirm your order"></label>
-      <label>Delivery address<textarea id="custAddress" rows="2" required autocomplete="street-address" placeholder="House / flat, street, area, city, PIN code"></textarea></label>
-      <label>Customisation &amp; notes<textarea id="custNotes" rows="3" placeholder="Names, dates, occasion, colours, photo details…"></textarea></label>
-      <button type="submit" class="place-btn">Place order</button>
+    <form id="orderForm" class="order-form" hidden onsubmit="return false">
+      <p style="font-size:.88rem;color:var(--muted)">Next: add your names, photo and delivery details.</p>
+      <a class="place-btn" href="order.html" style="display:block;text-align:center;text-decoration:none">Continue to checkout</a>
     </form>
   </div>
 

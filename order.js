@@ -3,7 +3,9 @@ let OWNER_WHATSAPP = "919999999999";
 let PRODUCTS = [];
 
 const CART_KEY = 'ttl_cart';
-const cart = new Map(); // name -> {price, qty, img}
+const cart = new Map(); // name -> {price, qty, img, cust:{design,name,note}}
+const PHOTOS = new Map(); // name -> [{file, url}] (kept in memory only)
+const esc = v => String(v == null ? '' : v);
 
 const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
 const $ = s => document.querySelector(s);
@@ -19,15 +21,143 @@ const GROUPS = [
 function saveCart() {
   try {
     const arr = [...cart.entries()].filter(([,v]) => v.qty > 0)
-      .map(([name, v]) => ({ name, price: v.price, qty: v.qty, img: v.img || '' }));
+      .map(([name, v]) => ({ name, price: v.price, qty: v.qty, img: v.img || '', cust: v.cust || {} }));
     localStorage.setItem(CART_KEY, JSON.stringify(arr));
   } catch(e) {}
 }
 function loadCart() {
   try {
     const arr = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-    arr.forEach(i => { if (i && i.name && i.qty > 0) cart.set(i.name, { price: +i.price || 0, qty: +i.qty, img: i.img || '' }); });
+    arr.forEach(i => { if (i && i.name && i.qty > 0) cart.set(i.name, { price: +i.price || 0, qty: +i.qty, img: i.img || '', cust: i.cust || {} }); });
   } catch(e) {}
+}
+
+
+// ---------- per-item customisation ----------
+function custBlock(name, v, p) {
+  const cfg = TTL.customCfg(p);
+  const feat = TTL.features();
+  const photosOn = cfg.photos > 0 && feat.photos;
+  const hasAny = cfg.design.length || cfg.name || cfg.photos || cfg.note;
+  if (!hasAny) return null;
+  v.cust = v.cust || {};
+  const box = document.createElement('div'); box.className = 'cust'; box.dataset.item = name;
+  const head = document.createElement('div'); head.className = 'cust-head';
+  head.textContent = 'Make it yours';
+  box.appendChild(head);
+  const mk = (label, el, req) => {
+    const w = document.createElement('label'); w.className = 'cust-f';
+    const t = document.createElement('span'); t.textContent = label + (req ? '' : ' (optional)');
+    w.append(t, el); box.appendChild(w); return w;
+  };
+  if (cfg.design.length) {
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">Choose a design</option>' + cfg.design.map(d => `<option></option>`).join('');
+    [...sel.options].slice(1).forEach((o, i) => { o.textContent = cfg.design[i]; o.value = cfg.design[i]; });
+    sel.value = v.cust.design || '';
+    sel.onchange = () => { v.cust.design = sel.value; saveCart(); };
+    sel.dataset.req = '1'; sel.dataset.field = 'design';
+    mk('Design', sel, true);
+  }
+  if (cfg.name) {
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40;
+    inp.placeholder = 'Exactly as it should be printed'; inp.value = v.cust.name || '';
+    inp.oninput = () => { v.cust.name = inp.value; saveCart(); };
+    if (cfg.name === 2) inp.dataset.req = '1'; inp.dataset.field = 'name';
+    mk('Name to print', inp, cfg.name === 2);
+  }
+  if (cfg.photos > 0) {
+    const w = document.createElement('div'); w.className = 'cust-f cust-photos';
+    const t = document.createElement('span');
+    t.textContent = (cfg.photos > 1 ? 'Your photos' : 'Your photo') + (cfg.photoReq ? '' : ' (optional)');
+    w.appendChild(t);
+    if (photosOn) {
+      const strip = document.createElement('div'); strip.className = 'ph-strip'; strip.dataset.field = 'photos';
+      if (cfg.photoReq) strip.dataset.req = '1';
+      const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*'; input.multiple = cfg.photos > 1; input.hidden = true;
+      const draw = () => {
+        strip.innerHTML = '';
+        const list = PHOTOS.get(name) || [];
+        list.forEach((ph, i) => {
+          const th = document.createElement('div'); th.className = 'ph-th';
+          const im = document.createElement('img'); im.src = ph.url; im.alt = 'Your photo ' + (i + 1);
+          const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove photo');
+          x.onclick = () => { URL.revokeObjectURL(ph.url); list.splice(i, 1); draw(); };
+          th.append(im, x); strip.appendChild(th);
+        });
+        if (list.length < cfg.photos) {
+          const add = document.createElement('button'); add.type = 'button'; add.className = 'ph-add';
+          add.innerHTML = '<b>+</b><span>' + (list.length ? 'Add more' : 'Add photo') + '</span>';
+          add.onclick = () => input.click();
+          strip.appendChild(add);
+        }
+        cnt.textContent = list.length + ' of ' + cfg.photos;
+      };
+      const cnt = document.createElement('small'); cnt.className = 'ph-count';
+      input.onchange = () => {
+        const list = PHOTOS.get(name) || []; PHOTOS.set(name, list);
+        const files = [...input.files];
+        let skipped = 0;
+        files.forEach(f => {
+          if (!/^image\//.test(f.type) && !/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)) { skipped++; return; }
+          if (list.length >= cfg.photos) { skipped++; return; }
+          list.push({ file: f, url: URL.createObjectURL(f) });
+        });
+        input.value = '';
+        if (skipped) cnt.textContent = 'Some files were skipped (max ' + cfg.photos + ', images only)';
+        draw();
+        if (skipped) setTimeout(() => { cnt.textContent = list.length + ' of ' + cfg.photos; }, 2500);
+      };
+      w.append(strip, input, cnt);
+      draw();
+    } else {
+      const hint = document.createElement('p'); hint.className = 'cust-hint';
+      hint.textContent = 'After you place the order, send your photo(s) on WhatsApp and we will attach them.';
+      w.appendChild(hint);
+    }
+    box.appendChild(w);
+  }
+  if (cfg.note) {
+    const ta = document.createElement('textarea'); ta.rows = 2; ta.maxLength = 300;
+    ta.placeholder = 'Dates, colours, occasion…'; ta.value = v.cust.note || '';
+    ta.oninput = () => { v.cust.note = ta.value; saveCart(); };
+    mk('Anything else for this item', ta, false);
+  }
+  if (photosOn && cfg.photos > 0) {
+    const ft = document.createElement('p'); ft.className = 'cust-hint';
+    ft.textContent = 'Quantity ' + v.qty + ' uses the same details. For different details, order that item again in a separate order.';
+    if (v.qty > 1) box.appendChild(ft);
+  }
+  return box;
+}
+
+function checkCustom(items) {
+  // returns the first missing field element, or null
+  for (const [name] of items) {
+    const box = document.querySelector('.cust[data-item="' + CSS.escape(name) + '"]');
+    if (!box) continue;
+    const need = [...box.querySelectorAll('[data-req="1"]')];
+    for (const el of need) {
+      if (el.dataset.field === 'photos') { if (!(PHOTOS.get(name) || []).length) return {el, msg: 'Please add a photo for ' + name}; }
+      else if (!String(el.value || '').trim()) return {el, msg: 'Please fill in ' + (el.dataset.field === 'design' ? 'the design' : 'the name to print') + ' for ' + name};
+    }
+  }
+  return null;
+}
+
+function customLines(items) {
+  const out = [];
+  for (const [name, v] of items) {
+    const c = v.cust || {};
+    const bits = [];
+    if (c.design) bits.push('Design: ' + c.design);
+    if (c.name && c.name.trim()) bits.push('Name to print: ' + c.name.trim());
+    if (c.note && c.note.trim()) bits.push('Note: ' + c.note.trim());
+    const np = (PHOTOS.get(name) || []).length;
+    if (np) bits.push(np + ' photo' + (np > 1 ? 's' : ''));
+    if (bits.length) out.push('• ' + name + ' - ' + bits.join('; '));
+  }
+  return out;
 }
 
 // ---------- rendering ----------
@@ -89,7 +219,8 @@ function stepperFor(p) {
 
 function setQty(p, qty) {
   if (qty <= 0) cart.delete(p.name);
-  else cart.set(p.name, { price: p.price, qty, img: p.image || '' });
+  else { const old = cart.get(p.name); cart.set(p.name, { price: p.price, qty, img: p.image || '', cust: (old && old.cust) || {} }); }
+  if (qty <= 0) PHOTOS.delete(p.name);
   saveCart(); renderPicker(); renderSummary();
 }
 
@@ -118,6 +249,8 @@ function renderSummary() {
     line.querySelector('[data-act=dec]').onclick = () => setQty(p, v.qty - 1);
     line.querySelector('[data-act=inc]').onclick = () => setQty(p, v.qty + 1);
     wrap.appendChild(line);
+    const cb = custBlock(name, v, p);
+    if (cb) wrap.appendChild(cb);
   }
   $('#sumEmpty').hidden = items.length > 0;
   $('#sumTotalRow').hidden = items.length === 0;
@@ -130,7 +263,7 @@ function reconcileCart() {
   for (const [name, v] of [...cart.entries()]) {
     const p = PRODUCTS.find(x => x.name === name);
     if (!p) { cart.delete(name); continue; }
-    cart.set(name, { price: p.price, qty: v.qty, img: p.image || v.img });
+    cart.set(name, { price: p.price, qty: v.qty, img: p.image || v.img, cust: v.cust || {} });
   }
   saveCart();
 }
@@ -139,23 +272,44 @@ function applyData(data) {
   if (data.products && data.products.length) PRODUCTS = data.products;
   if (data.content && data.content.whatsapp) OWNER_WHATSAPP = data.content.whatsapp;
   reconcileCart();
-  renderPicker(); renderSummary();
+  renderPicker();
+  const ae = document.activeElement;
+  if (!(ae && ae.closest && ae.closest('.cust'))) renderSummary();
 }
 
 // ---------- place order ----------
+let placing = false;
 $('#orderForm').addEventListener('submit', ev => {
   ev.preventDefault();
+  if (placing) return;
   const name = $('#custName').value.trim();
   const phone = $('#custPhone').value.trim();
   const address = $('#custAddress').value.trim();
-  const notes = $('#custNotes').value.trim();
+  const generalNotes = $('#custNotes').value.trim();
   const items = [...cart.entries()].filter(([,v]) => v.qty > 0);
   if (!items.length || !name || !phone || !address) return;
 
+  const miss = checkCustom(items);
+  const err = $('#custError');
+  if (miss) {
+    err.textContent = miss.msg; err.hidden = false;
+    miss.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { miss.el.focus({ preventScroll: true }); } catch(e) {}
+    return;
+  }
+  err.hidden = true;
+  placing = true;
+
+  const feat = TTL.features();
   const total = items.reduce((s,[,v]) => s + v.price * v.qty, 0);
   const id = 'TTL-' + Date.now().toString(36).toUpperCase().slice(-6);
+  const cLines = customLines(items);
+  const notes = [generalNotes, ...cLines].filter(Boolean).join('\n');
+  const photoJobs = [];
+  items.forEach(([n], line) => (PHOTOS.get(n) || []).forEach((ph, idx) => photoJobs.push({ line, idx, file: ph.file, item: n })));
+  const photoTotal = photoJobs.length;
 
-  const lines = [
+  const baseLines = [
     'New order — Thrifty Thesis Living',
     `Order ID: ${id}`,
     '',
@@ -166,21 +320,27 @@ $('#orderForm').addEventListener('submit', ev => {
     `Name: ${name}`,
     `Phone: ${phone}`,
     `Address: ${address}`,
-    notes ? `Customisation: ${notes}` : null,
+    notes ? `Customisation:\n${notes}` : null,
   ].filter(Boolean);
-  const text = lines.join('\n');
+  const text = baseLines.join('\n');
 
   $('#orderId').textContent = id;
   $('#orderSummary').textContent = text;
   $('#waSend').href = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  const tl = $('#trackLink');
+  if (feat.track) { tl.href = 'track.html?id=' + encodeURIComponent(id); tl.hidden = false; $('#trackNote').hidden = false; }
+  else { tl.hidden = true; $('#trackNote').hidden = true; }
 
   $('#orderGrid').hidden = true;
   $('#successView').hidden = false;
   scrollTo({ top: 0, behavior: 'smooth' });
 
+  const custom = items.map(([n,v]) => ({ item: n, qty: v.qty, design: (v.cust||{}).design || '', name: ((v.cust||{}).name || '').trim(),
+    note: ((v.cust||{}).note || '').trim(), photos: (PHOTOS.get(n) || []).length }));
   if (window.TTL) TTL.submit('submitOrder', {
     order_id: id, name, phone, address, notes,
     items_json: JSON.stringify(items.map(([n,v]) => ({ item: n, qty: v.qty, price: v.price }))),
+    custom_json: JSON.stringify(custom),
     total,
   });
 
@@ -191,8 +351,44 @@ $('#orderForm').addEventListener('submit', ev => {
     localStorage.setItem('ttl_orders', JSON.stringify(all));
   } catch(e) {}
 
-  cart.clear(); saveCart();
+  // photos go up after the order is in, one at a time, with progress
+  const ps = $('#photoStatus');
+  if (photoTotal && feat.photos) {
+    ps.hidden = false; ps.className = 'photo-status busy';
+    uploadAll(id, photoJobs, text, ps).finally(() => { placing = false; });
+  } else {
+    ps.hidden = true; placing = false;
+  }
+
+  cart.clear(); saveCart(); renderSummary();
 });
+
+async function uploadAll(id, jobs, text, ps) {
+  let done = 0, failed = 0;
+  const show = () => { ps.innerHTML = `<b>Uploading your photos… ${done} of ${jobs.length}</b><span>Please keep this page open until it finishes.</span>`; };
+  show();
+  for (const j of jobs) {
+    try {
+      const { b64 } = await TTL.shrinkImage(j.file);
+      await TTL.uploadPhoto({ order_id: id, line: j.line, idx: j.idx, b64, mime: 'image/jpeg' });
+      done++;
+    } catch(e) { failed++; }
+    show();
+  }
+  // confirm with the server (the order may have been queued offline)
+  let got = null;
+  for (let i = 0; i < 4 && got == null; i++) { try { got = await TTL.photoCount(id); } catch(e) {} if (got == null) await new Promise(r => setTimeout(r, 1500)); }
+  const ok = got != null && got >= jobs.length;
+  PHOTOS.clear();
+  if (ok) {
+    ps.className = 'photo-status ok';
+    ps.innerHTML = `<b>All ${jobs.length} photo${jobs.length > 1 ? 's' : ''} received ✓</b><span>We will check them and confirm on WhatsApp.</span>`;
+  } else {
+    ps.className = 'photo-status warn';
+    const have = got == null ? done : got;
+    ps.innerHTML = `<b>${have} of ${jobs.length} photos went through</b><span>Please send the rest on WhatsApp with your order ID ${id}, so we can still make your order.</span>`;
+  }
+}
 
 $('#copyBtn').onclick = async ev => {
   const text = $('#orderSummary').textContent;
@@ -202,7 +398,7 @@ $('#copyBtn').onclick = async ev => {
 };
 
 $('#newOrderBtn').onclick = () => {
-  $('#orderForm').reset();
+  $('#orderForm').reset(); PHOTOS.clear(); $('#photoStatus').hidden = true;
   $('#successView').hidden = true;
   $('#orderGrid').hidden = false;
   renderPicker(); renderSummary();
