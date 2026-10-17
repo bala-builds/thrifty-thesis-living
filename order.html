@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=DM+Sans:wght@400;500;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="custom.css">
 <style>
 /* ---------- order page ---------- */
 .order-hero{padding:58px 0 8px;position:relative}
@@ -98,6 +99,7 @@
     <a href="index.html#magic-mirror">Magic Mirrors</a>
     <a href="index.html#about">About</a>
     <a href="index.html#contact">Contact</a>
+    <a href="track.html">Track order</a>
   </nav>
   <a class="cart-btn" href="#yourOrder" aria-label="Jump to your order summary">
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1.5 13.5a1 1 0 0 1-1 1.1h-13a1 1 0 0 1-1-1.1L6 7z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg>
@@ -132,6 +134,7 @@
         <label>Phone number<input type="tel" id="custPhone" required autocomplete="tel" inputmode="tel" placeholder="So we can confirm your order"></label>
         <label>Delivery address<textarea id="custAddress" rows="2" required autocomplete="street-address" placeholder="House / flat, street, area, city, PIN code"></textarea></label>
         <label>Customisation &amp; notes<textarea id="custNotes" rows="3" placeholder="Names, dates, occasion, colours, photo details…"></textarea></label>
+        <p class="cust-error" id="custError" role="alert" hidden></p>
         <button type="submit" class="place-btn">Place order</button>
         <p class="sum-note">No payment now — we confirm your order personally on WhatsApp.</p>
       </form>
@@ -143,7 +146,10 @@
     <h3>Order placed!</h3>
     <p class="success-id">Order <strong id="orderId"></strong></p>
     <pre class="success-summary" id="orderSummary"></pre>
+    <div class="photo-status" id="photoStatus" hidden aria-live="polite"></div>
     <a class="wa-btn" id="waSend" href="#" target="_blank" rel="noopener">Send order to the stall on WhatsApp</a>
+    <a class="track-btn" id="trackLink" href="track.html" hidden>Track this order</a>
+    <p class="track-note" id="trackNote" hidden>Save your order ID. You can check the status any time with your ID and phone number.</p>
     <button class="copy-btn" id="copyBtn">Copy order details</button>
     <button class="new-order-btn" id="newOrderBtn">Start a new order</button>
     <br><a class="back-link" href="index.html">Back to the stall</a>

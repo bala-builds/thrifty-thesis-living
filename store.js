@@ -60,7 +60,7 @@ const TTL = window.TTL = (() => {
     return null;
   }
   function writeCache(data) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({products:data.products, content:data.content, at:Date.now()})); } catch(e) {}
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({products:data.products, content:data.content, features:data.features||null, at:Date.now()})); } catch(e) {}
   }
 
   // resolves fast with cache/defaults, then revalidates in the background
@@ -71,7 +71,7 @@ const TTL = window.TTL = (() => {
       apiGet({action:'getData'}).then(data => {
         if (data && data.ok) {
           writeCache(data);
-          if (onRefresh) onRefresh({products:data.products, content:data.content});
+          if (onRefresh) onRefresh({products:data.products, content:data.content, features:data.features});
         }
       }).catch(() => {});
     }
@@ -80,7 +80,7 @@ const TTL = window.TTL = (() => {
 
   async function refresh() {
     const data = await apiGet({action:'getData'});
-    if (data && data.ok) { writeCache(data); return {products:data.products, content:data.content}; }
+    if (data && data.ok) { writeCache(data); return {products:data.products, content:data.content, features:data.features}; }
     throw new Error(data && data.error || 'getData failed');
   }
 
@@ -125,8 +125,66 @@ const TTL = window.TTL = (() => {
   async function adminListProducts(token) { return apiGet({action:'adminListProducts', token}); }
   async function adminGetUpload(token, upload_id) { return apiGet({action:'adminGetUpload', token, upload_id}); }
 
+
+  // ---- v2 features (customization, photos, tracking). Absent on the old backend. ----
+  function features() { const c = readCache(); return (c && c.features) || {}; }
+
+  const CUSTOM_DEFAULTS = {
+    books: {name:1, photos:3, photoReq:0, design:[], note:1},
+    keychains: {name:1, photos:1, photoReq:0, design:[], note:1},
+    mirrors: {name:1, photos:1, photoReq:0, design:[], note:1},
+  };
+  function customCfg(p) {
+    let c = null;
+    try { if (p && p.custom) c = JSON.parse(p.custom); } catch(e) {}
+    const d = CUSTOM_DEFAULTS[p && p.category] || {name:0, photos:0, photoReq:0, design:[], note:1};
+    c = Object.assign({}, d, c || {});
+    c.design = (Array.isArray(c.design) ? c.design : []).map(x => String(x).trim()).filter(Boolean);
+    c.photos = Math.max(0, Math.min(5, Number(c.photos) || 0));
+    c.name = Number(c.name) || 0;
+    return c;
+  }
+
+  // shrink a photo on the device before upload (about 1600px JPEG)
+  function shrinkImage(file, maxDim = 1600, quality = 0.82) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        res({ b64: c.toDataURL('image/jpeg', quality).split(',')[1], w: img.width, h: img.height });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read this photo')); };
+      img.src = url;
+    });
+  }
+
+  async function postJSON(item) {
+    const r = await fetch(TTL_API, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(item) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  async function uploadPhoto(fields) {
+    let last;
+    for (let i = 0; i < 3; i++) {
+      try { const d = await postJSON({action:'uploadPhoto', ...fields}); if (d && d.ok) return d; last = new Error((d && d.error) || 'upload failed'); if (d && d.error && /large|limit|too many|bad/.test(d.error)) break; }
+      catch(e) { last = e; }
+      await new Promise(r => setTimeout(r, 1200 * (i + 1)));
+    }
+    throw last || new Error('upload failed');
+  }
+  async function photoCount(order_id) { const d = await apiGet({action:'photoCount', order_id}); return d && d.ok ? d.count : null; }
+  async function trackOrder(order_id, phone) { return apiGet({action:'trackOrder', order_id, phone}); }
+  async function adminSetStatus(token, order_id, fields) { return postJSON({action:'adminSetStatus', token, order_id, ...fields}); }
+  async function adminGetPhoto(token, file_id) { return apiGet({action:'adminGetPhoto', token, file_id}); }
+
   addEventListener('online', () => flushQueue());
 
   return { load, refresh, submit, flushQueue, queue, admin, adminList, adminListProducts, adminGetUpload,
+           features, customCfg, shrinkImage, uploadPhoto, photoCount, trackOrder, adminSetStatus, adminGetPhoto,
            ownerWhatsApp(content) { return (content && content.whatsapp) || TTL_DEFAULTS.content.whatsapp; } };
 })();

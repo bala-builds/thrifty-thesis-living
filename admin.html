@@ -194,6 +194,48 @@ table.inv-tbl .r{text-align:right}
   #printArea{display:block !important}
 }
 
+/* order status, photos, filters */
+.sbadge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--sage-soft);color:var(--forest-deep);white-space:nowrap}
+.sbadge.st-New{background:#F6E7C8;color:#7A5410}
+.sbadge.st-Confirmed{background:#DCE8F2;color:#244A6B}
+.sbadge.st-In\ making{background:#EADFF1;color:#5A3A74}
+.sbadge.st-Ready{background:#E2EDD8;color:#2F5A22}
+.sbadge.st-Out\ for\ delivery{background:#FBE3D2;color:#8A4415}
+.sbadge.st-Delivered{background:var(--forest);color:#F6F3E8}
+.sbadge.st-Cancelled{background:#F4DAD6;color:#8A2D22}
+.sbadge.pay-Paid{background:var(--forest);color:#F6F3E8}
+.sbadge.pay-Advance{background:#F6E7C8;color:#7A5410}
+.otabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.otab{border:1px solid var(--line);background:var(--card);color:var(--forest);border-radius:999px;padding:7px 14px;font-family:var(--sans);font-weight:700;font-size:.8rem;cursor:pointer;min-height:36px}
+.otab.active{background:var(--forest);color:#F6F3E8;border-color:var(--forest)}
+.otab small{opacity:.75;margin-left:4px}
+.ctl-box{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--cream);display:flex;flex-direction:column;gap:12px}
+.ctl-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ctl-row select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--sans);font-size:.9rem;background:var(--card);min-height:42px}
+.ctl-note{font-size:.78rem;color:var(--muted)}
+.wa-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn.wa{background:#E7F3EA;border:1px solid #BCDDC4;color:#1E5A33;padding:9px 14px;font-size:.8rem;text-decoration:none}
+.cust-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--card)}
+.cust-box b{display:block;margin-bottom:4px}
+.cust-box div{font-size:.88rem}
+.pgrid{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.pcell{width:120px}
+.pcell .pimg{width:120px;height:120px;border-radius:12px;background:var(--cream-2);border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--muted);cursor:zoom-in}
+.pcell .pimg img{width:100%;height:100%;object-fit:cover}
+.pcell a{display:block;text-align:center;font-size:.76rem;font-weight:700;color:var(--forest);margin-top:4px}
+.ccard{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:16px;background:var(--cream)}
+.ccard h3{font-family:var(--serif);font-size:1.15rem;color:var(--forest-deep);margin-bottom:2px}
+.ccard .csub{font-size:.78rem;color:var(--muted);margin-bottom:10px}
+.ccard .field{margin-bottom:10px}
+.ccard select,.ccard input[type=number],.ccard textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--sans);font-size:.9rem;background:var(--card)}
+.slip{font-family:'DM Sans',system-ui,sans-serif;color:#222}
+.slip h2{font-size:20px;margin:0 0 4px}
+.slip .sl-item{border:1.5px solid #333;border-radius:8px;padding:12px;margin:14px 0;page-break-inside:avoid}
+.slip .sl-item h3{font-size:16px;margin:0 0 6px}
+.slip .sl-line{font-size:14px;margin:3px 0}
+.slip .sl-name{font-size:22px;font-weight:700;margin:6px 0}
+.slip .sl-ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.slip .sl-ph img{width:150px;height:150px;object-fit:cover;border:1px solid #999}
 /* toasts */
 .toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 .toast{background:var(--forest);color:#F6F3E8;padding:11px 22px;border-radius:999px;font-size:.88rem;font-weight:600;box-shadow:var(--shadow);animation:toastIn .25s ease}
@@ -350,6 +392,7 @@ table.inv-tbl .r{text-align:right}
       <div class="card">
         <h2>Orders</h2>
         <p class="card-sub">Every order placed on the storefront lands here.</p>
+        <div class="otabs" id="orderTabs"></div>
         <div class="tbl-wrap" id="ordersWrap"><p class="empty">Loading…</p></div>
       </div>
     </section>
@@ -365,6 +408,18 @@ table.inv-tbl .r{text-align:right}
   </main>
 </div>
 
+<div class="odal-overlay" id="odalOverlay" hidden>
+  <div class="odal" role="dialog" aria-modal="true">
+    <div class="odal-head">
+      <div><p class="oid" id="odalKicker"></p><h2 id="odalTitle"></h2></div>
+      <button class="odal-close" id="odalClose" aria-label="Close">✕</button>
+    </div>
+    <div id="odalBody"></div>
+    <div class="odal-actions" id="odalActions"></div>
+  </div>
+</div>
+<div id="printArea"></div>
+<div class="toast-wrap" id="toastWrap"></div>
 <script src="store.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -564,7 +619,28 @@ function renderEdit() {
   const note = document.createElement('div'); note.className = 'note-card';
   note.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C7 7 4 10.5 4 14a8 8 0 0 0 16 0c0-3.5-3-7-8-12z"/></svg><span>Changes will be updated on your website after saving.</span>';
 
-  body.append(photoLabel, prow, grid, tog, note);
+  body.append(photoLabel, prow, grid, tog, customCard(p), note);
+}
+function customCard(p) {
+  const cfg = TTL.customCfg(p);
+  const sync = () => { p.custom = JSON.stringify(cfg); };
+  const card = document.createElement('div'); card.className = 'ccard';
+  card.innerHTML = '<h3>What the buyer fills in</h3><div class="csub">Shown on the order form for this product. Needs the new Apps Script to save.</div>';
+  const nameSel = document.createElement('select');
+  [['0','Do not ask'],['1','Ask (optional)'],['2','Ask (required)']].forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; nameSel.appendChild(o); });
+  nameSel.value = String(cfg.name); nameSel.onchange = () => { cfg.name = Number(nameSel.value); sync(); };
+  const photos = document.createElement('input'); photos.type = 'number'; photos.min = 0; photos.max = 5; photos.value = cfg.photos;
+  photos.oninput = () => { cfg.photos = Math.max(0, Math.min(5, Number(photos.value) || 0)); sync(); };
+  const req = document.createElement('select');
+  [['0','Photo optional'],['1','Photo required']].forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; req.appendChild(o); });
+  req.value = cfg.photoReq ? '1' : '0'; req.onchange = () => { cfg.photoReq = Number(req.value); sync(); };
+  const des = document.createElement('textarea'); des.rows = 3; des.placeholder = 'One design per line, for example:\nFloral\nMinimal\nGold border';
+  des.value = cfg.design.join('\n'); des.oninput = () => { cfg.design = des.value.split('\n').map(s => s.trim()).filter(Boolean); sync(); };
+  const note = document.createElement('select');
+  [['1','Notes box on'],['0','Notes box off']].forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; note.appendChild(o); });
+  note.value = cfg.note === 0 || cfg.note === false ? '0' : '1'; note.onchange = () => { cfg.note = Number(note.value); sync(); };
+  card.append(field('Name to print', nameSel), field('Number of photos (0 to 5)', photos), field('Photo', req), field('Design choices (leave empty for none)', des), field('Notes box', note));
+  return card;
 }
 function field(label, control) {
   const f = document.createElement('div'); f.className = 'field';
@@ -762,7 +838,10 @@ function renderTable(wrap, rows, cols, onRow) {
       if (c[1] === 'items_json') v = prettyItems(v);
       if (c[1] === 'ts') { try { v = new Date(v).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e) {} }
       if (c[1] === 'total' && v !== '') v = '₹' + Number(v).toLocaleString('en-IN');
-      td.textContent = v; tr.appendChild(td);
+      if (c[1] === 'status') { const b = document.createElement('span'); b.className = 'sbadge st-' + (v || 'New'); b.textContent = v || 'New'; td.appendChild(b); }
+      else if (c[1] === 'payment') { const b = document.createElement('span'); b.className = 'sbadge pay-' + (v || 'Unpaid'); b.textContent = v || 'Unpaid'; td.appendChild(b); }
+      else td.textContent = v;
+      tr.appendChild(td);
     });
     t.appendChild(tr);
   });
@@ -772,10 +851,10 @@ async function loadResponses() {
   const list = await TTL.adminList(token);
   if (list && list.ok) {
     responses = list;
-    renderTable($('#ordersWrap'), list.orders, [['When','ts'],['Order ID','order_id'],['Name','name'],['Phone','phone'],['Items','items_json'],['Total','total']], openOrderDetail);
+    renderOrders();
     renderTable($('#queriesWrap'), list.queries, [['When','ts'],['Name','name'],['Contact','contact'],['Message','message']], openQueryDetail);
     const ob = $('#ordersBadge'), qb = $('#queriesBadge');
-    ob.textContent = list.orders.length; ob.hidden = !list.orders.length;
+    renderOrders();
     qb.textContent = list.queries.length; qb.hidden = !list.queries.length;
   } else {
     $('#ordersWrap').innerHTML = '<p class="status-line err">Could not load (bad token or endpoint down).</p>';
@@ -783,6 +862,31 @@ async function loadResponses() {
   }
 }
 
+
+let orderFilter = 'All';
+const STATUS_LIST = ['New','Confirmed','In making','Ready','Out for delivery','Delivered','Cancelled'];
+function renderOrders() {
+  const all = (responses && responses.orders) || [];
+  const isV2 = responses && responses.v === 2;
+  const tabs = $('#orderTabs'); tabs.innerHTML = '';
+  if (isV2) {
+    const names = ['All'].concat(STATUS_LIST);
+    names.forEach(n => {
+      const cnt = n === 'All' ? all.length : all.filter(o => (o.status || 'New') === n).length;
+      const b = document.createElement('button'); b.className = 'otab' + (orderFilter === n ? ' active' : '');
+      b.innerHTML = escH(n) + '<small>' + cnt + '</small>';
+      b.onclick = () => { orderFilter = n; renderOrders(); };
+      tabs.appendChild(b);
+    });
+  }
+  const rows = isV2 && orderFilter !== 'All' ? all.filter(o => (o.status || 'New') === orderFilter) : all;
+  const cols = isV2
+    ? [['When','ts'],['Order ID','order_id'],['Name','name'],['Items','items_json'],['Total','total'],['Status','status'],['Payment','payment']]
+    : [['When','ts'],['Order ID','order_id'],['Name','name'],['Phone','phone'],['Items','items_json'],['Total','total']];
+  renderTable($('#ordersWrap'), rows, cols, openOrderDetail);
+  const nNew = all.filter(o => (o.status || 'New') === 'New').length;
+  const ob = $('#ordersBadge'); ob.textContent = isV2 ? nNew : all.length; ob.hidden = !(isV2 ? nNew : all.length);
+}
 
 // ---------- order / query detail modal + print invoice ----------
 const escH = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -831,9 +935,119 @@ function openOrderDetail(r) {
     drow('Address', r.address) +
     `<div class="drow"><span class="dl">Items</span><span class="dv">${itemsHTML}</span></div>` +
     drow('Notes', r.notes);
-  openModal('Order · ' + (r.order_id || ''), r.name || 'Order details', body, [
+  const isV2 = responses && responses.v === 2;
+  openModal('Order · ' + (r.order_id || ''), r.name || 'Order details', '<div id="ordCtl"></div>' + customHTML(r) + '<div id="ordPhotos"></div>' + body, [
     { label: 'Print invoice', primary: true, fn: () => printInvoice(r) },
+    { label: 'Production slip', fn: () => printSlip(r) },
   ]);
+  if (isV2) { buildControls(r); loadPhotos(r); }
+  else $('#ordCtl').innerHTML = '<div class="ctl-box"><span class="ctl-note">Statuses and photos switch on after the new Apps Script is deployed.</span></div>';
+}
+
+function parseCustom(r) { try { const a = JSON.parse(r.custom_json); return Array.isArray(a) ? a : []; } catch(e) { return []; } }
+function customHTML(r) {
+  const c = parseCustom(r).filter(x => x.design || x.name || x.note || x.photos);
+  if (!c.length) return '';
+  return '<div style="margin-bottom:12px"><div class="dl" style="margin-bottom:6px">Customisation</div>' + c.map(x =>
+    '<div class="cust-box"><b>' + escH((x.qty || 1) + ' × ' + x.item) + '</b>' +
+    (x.design ? '<div>Design: ' + escH(x.design) + '</div>' : '') +
+    (x.name ? '<div>Name to print: <strong>' + escH(x.name) + '</strong></div>' : '') +
+    (x.note ? '<div>Note: ' + escH(x.note) + '</div>' : '') +
+    (x.photos ? '<div>' + escH(x.photos) + ' photo' + (x.photos > 1 ? 's' : '') + ' attached below</div>' : '') + '</div>').join('') + '</div>';
+}
+function phoneFull(p) { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? '91' + d : d; }
+function waMsg(r, kind) {
+  const n = (r.name || '').split(' ')[0] || 'there';
+  const id = r.order_id;
+  const t = {
+    Confirmed: `Hi ${n}, this is Thrifty Thesis Living. Your order ${id} is confirmed and we are starting on it. We will message you when it is ready.`,
+    Ready: `Hi ${n}, your order ${id} from Thrifty Thesis Living is ready. When is a good time to deliver it?`,
+    Delivered: `Hi ${n}, your order ${id} has been delivered. Thank you for ordering from Thrifty Thesis Living! We would love to hear how you liked it.`,
+  };
+  return 'https://wa.me/' + phoneFull(r.phone) + '?text=' + encodeURIComponent(t[kind]);
+}
+function buildControls(r) {
+  const box = document.createElement('div'); box.className = 'ctl-box';
+  const row = document.createElement('div'); row.className = 'ctl-row';
+  const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Order status');
+  STATUS_LIST.forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; if ((r.status || 'New') === s) o.selected = true; sel.appendChild(o); });
+  const pay = document.createElement('select'); pay.setAttribute('aria-label', 'Payment');
+  ['Unpaid','Advance','Paid'].forEach(s => { const o = document.createElement('option'); o.value = s; o.textContent = s; if ((r.payment || 'Unpaid') === s) o.selected = true; pay.appendChild(o); });
+  const save = document.createElement('button'); save.className = 'btn primary'; save.textContent = 'Save status';
+  const msg = document.createElement('span'); msg.className = 'ctl-note';
+  save.onclick = async () => {
+    save.disabled = true; msg.textContent = 'Saving…';
+    try {
+      const d = await TTL.adminSetStatus(token, r.order_id, { status: sel.value, payment: pay.value });
+      if (!d || !d.ok) throw new Error(d && d.error || 'not saved');
+      r.status = sel.value; r.payment = pay.value;
+      msg.textContent = 'Saved ✓'; toast('Order ' + r.order_id + ' is now ' + sel.value);
+      renderOrders(); await loadResponses();
+    } catch(e) { msg.textContent = 'Save failed: ' + e.message; toast('Status not saved — ' + e.message, 'err'); }
+    save.disabled = false;
+  };
+  row.append(sel, pay, save);
+  const wa = document.createElement('div'); wa.className = 'wa-row';
+  ['Confirmed','Ready','Delivered'].forEach(k => {
+    const a = document.createElement('a'); a.className = 'btn wa'; a.target = '_blank'; a.rel = 'noopener';
+    a.href = waMsg(r, k); a.textContent = 'WhatsApp: ' + k; wa.appendChild(a);
+  });
+  const note = document.createElement('div'); note.className = 'ctl-note';
+  note.textContent = 'WhatsApp buttons open a ready message to the customer. You press send.';
+  box.append(row, msg, wa, note);
+  $('#ordCtl').appendChild(box);
+}
+const photoCache = {};
+async function fetchPhoto(file_id) {
+  if (photoCache[file_id]) return photoCache[file_id];
+  const d = await TTL.adminGetPhoto(token, file_id);
+  if (!d || !d.ok) throw new Error(d && d.error || 'photo failed');
+  return (photoCache[file_id] = 'data:' + d.mime + ';base64,' + d.b64);
+}
+function orderPhotos(r) { return ((responses && responses.photos) || []).filter(p => String(p.order_id) === String(r.order_id)); }
+async function loadPhotos(r) {
+  const list = orderPhotos(r);
+  const host = $('#ordPhotos');
+  if (!list.length) return;
+  host.innerHTML = '<div class="dl" style="margin-bottom:4px">Customer photos</div><div class="pgrid"></div>';
+  const grid = host.querySelector('.pgrid');
+  const cells = list.map(p => {
+    const c = document.createElement('div'); c.className = 'pcell';
+    c.innerHTML = '<div class="pimg">Loading…</div>';
+    grid.appendChild(c); return [p, c];
+  });
+  for (const [p, c] of cells) {
+    try {
+      const url = await fetchPhoto(p.file_id);
+      const box = c.querySelector('.pimg'); box.innerHTML = '';
+      const im = document.createElement('img'); im.src = url; im.alt = p.name || 'photo'; box.appendChild(im);
+      box.onclick = () => window.open(url, '_blank');
+      const a = document.createElement('a'); a.href = url; a.download = p.name || 'photo.jpg'; a.textContent = 'Download';
+      c.appendChild(a);
+    } catch(e) { c.querySelector('.pimg').textContent = 'Could not load'; }
+  }
+}
+
+async function printSlip(r) {
+  const items = parseItems(r.items_json), cust = parseCustom(r);
+  const photos = orderPhotos(r);
+  const urls = {};
+  for (const p of photos) { try { urls[p.file_id] = await fetchPhoto(p.file_id); } catch(e) {} }
+  const blocks = items.map((it, i) => {
+    const c = cust[i] || {};
+    const ph = photos.filter(p => Number(p.line) === i).map(p => urls[p.file_id] ? `<img src="${urls[p.file_id]}" alt="">` : '').join('');
+    return `<div class="sl-item"><h3>${escH(it.qty || 1)} × ${escH(it.item || it.name || '')}</h3>
+      ${c.design ? `<div class="sl-line">Design: <strong>${escH(c.design)}</strong></div>` : ''}
+      ${c.name ? `<div class="sl-name">Print: ${escH(c.name)}</div>` : ''}
+      ${c.note ? `<div class="sl-line">Note: ${escH(c.note)}</div>` : ''}
+      ${ph ? `<div class="sl-ph">${ph}</div>` : ''}</div>`;
+  }).join('');
+  $('#printArea').innerHTML = `<div class="slip"><h2>Production slip · ${escH(r.order_id || '')}</h2>
+    <div class="sl-line">Customer: ${escH(r.name || '')} · ${escH(r.phone || '')}</div>
+    <div class="sl-line">Placed: ${escH(fmtWhen(r.ts))} · Status: ${escH(r.status || 'New')}</div>
+    ${blocks}
+    ${r.notes ? `<div class="sl-line"><strong>All notes</strong><br>${escH(r.notes).replace(/\n/g, '<br>')}</div>` : ''}</div>`;
+  window.print();
 }
 
 function openQueryDetail(r) {
@@ -861,6 +1075,7 @@ function printInvoice(r) {
         <div><strong>Invoice</strong></div>
         <div>Order ${escH(r.order_id || '')}</div>
         <div>${escH(fmtWhen(r.ts))}</div>
+        ${r.status ? `<div>Status: ${escH(r.status)}${r.payment ? ' · ' + escH(r.payment) : ''}</div>` : ''}
       </div>
     </div>
     <div class="inv-sec">
@@ -901,17 +1116,5 @@ if (token) {
 }
 </script>
 
-<div class="odal-overlay" id="odalOverlay" hidden>
-  <div class="odal" role="dialog" aria-modal="true">
-    <div class="odal-head">
-      <div><p class="oid" id="odalKicker"></p><h2 id="odalTitle"></h2></div>
-      <button class="odal-close" id="odalClose" aria-label="Close">✕</button>
-    </div>
-    <div id="odalBody"></div>
-    <div class="odal-actions" id="odalActions"></div>
-  </div>
-</div>
-<div id="printArea"></div>
-<div class="toast-wrap" id="toastWrap"></div>
 </body>
 </html>
