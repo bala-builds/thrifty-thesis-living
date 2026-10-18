@@ -60,8 +60,8 @@ function custBlock(name, v, p) {
     mk('Design', sel, true);
   }
   if (cfg.name) {
-    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40;
-    inp.placeholder = 'Exactly as it should be printed'; inp.value = v.cust.name || '';
+    const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 15;
+    inp.placeholder = 'Exactly as it should be printed (up to 15 letters)'; inp.value = v.cust.name || '';
     inp.oninput = () => { v.cust.name = inp.value; saveCart(); };
     if (cfg.name === 2) inp.dataset.req = '1'; inp.dataset.field = 'name';
     mk('Name to print', inp, cfg.name === 2);
@@ -422,4 +422,4 @@ renderPicker(); renderSummary();
 if (window.TTL) {
   TTL.load({ onRefresh: applyData }).then(applyData);
   TTL.flushQueue();
-}
+       }
