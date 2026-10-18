@@ -130,9 +130,9 @@ const TTL = window.TTL = (() => {
   function features() { const c = readCache(); return (c && c.features) || {}; }
 
   const CUSTOM_DEFAULTS = {
-    books: {name:1, photos:3, photoReq:0, design:[], note:1},
-    keychains: {name:1, photos:1, photoReq:0, design:[], note:1},
-    mirrors: {name:1, photos:1, photoReq:0, design:[], note:1},
+    books: {name:1, name_max:15, photos:10, photoReq:0, design:['Classic','Floral','Minimal'], note:1},
+    keychains: {name:1, name_max:15, photos:1, photoReq:0, design:['Classic','Floral','Minimal'], note:1},
+    mirrors: {name:1, name_max:15, photos:1, photoReq:0, design:['Classic','Floral','Minimal'], note:1},
   };
   function customCfg(p) {
     let c = null;
@@ -140,7 +140,7 @@ const TTL = window.TTL = (() => {
     const d = CUSTOM_DEFAULTS[p && p.category] || {name:0, photos:0, photoReq:0, design:[], note:1};
     c = Object.assign({}, d, c || {});
     c.design = (Array.isArray(c.design) ? c.design : []).map(x => String(x).trim()).filter(Boolean);
-    c.photos = Math.max(0, Math.min(5, Number(c.photos) || 0));
+    c.photos = Math.max(0, Math.min(10, Number(c.photos) || 0));
     c.name = Number(c.name) || 0;
     return c;
   }
