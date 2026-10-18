@@ -629,8 +629,8 @@ function customCard(p) {
   const nameSel = document.createElement('select');
   [['0','Do not ask'],['1','Ask (optional)'],['2','Ask (required)']].forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; nameSel.appendChild(o); });
   nameSel.value = String(cfg.name); nameSel.onchange = () => { cfg.name = Number(nameSel.value); sync(); };
-  const photos = document.createElement('input'); photos.type = 'number'; photos.min = 0; photos.max = 5; photos.value = cfg.photos;
-  photos.oninput = () => { cfg.photos = Math.max(0, Math.min(5, Number(photos.value) || 0)); sync(); };
+  const photos = document.createElement('input'); photos.type = 'number'; photos.min = 0; photos.max = 10; photos.value = cfg.photos;
+  photos.oninput = () => { cfg.photos = Math.max(0, Math.min(10, Number(photos.value) || 0)); sync(); };
   const req = document.createElement('select');
   [['0','Photo optional'],['1','Photo required']].forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; req.appendChild(o); });
   req.value = cfg.photoReq ? '1' : '0'; req.onchange = () => { cfg.photoReq = Number(req.value); sync(); };
@@ -639,7 +639,7 @@ function customCard(p) {
   const note = document.createElement('select');
   [['1','Notes box on'],['0','Notes box off']].forEach(([v,t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; note.appendChild(o); });
   note.value = cfg.note === 0 || cfg.note === false ? '0' : '1'; note.onchange = () => { cfg.note = Number(note.value); sync(); };
-  card.append(field('Name to print', nameSel), field('Number of photos (0 to 5)', photos), field('Photo', req), field('Design choices (leave empty for none)', des), field('Notes box', note));
+  card.append(field('Name to print', nameSel), field('Number of photos (0 to 10)', photos), field('Photo', req), field('Design choices (leave empty for none)', des), field('Notes box', note));
   return card;
 }
 function field(label, control) {
