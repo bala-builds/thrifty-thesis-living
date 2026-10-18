@@ -5,6 +5,56 @@ let PRODUCTS = [];
 const CART_KEY = 'ttl_cart';
 const cart = new Map(); // name -> {price, qty, img, cust:{design,name,note}}
 const PHOTOS = new Map(); // name -> [{file, url}] (kept in memory only)
+
+// ---------- photo persistence (IndexedDB, survives page reload) ----------
+const PHOTO_DB = 'ttl_photos';
+function photoDB() {
+  return new Promise((res, rej) => {
+    try {
+      const rq = indexedDB.open(PHOTO_DB, 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('photos');
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => rej(rq.error);
+    } catch(e) { rej(e); }
+  });
+}
+function dbTx(db, mode, run) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction('photos', mode);
+    run(tx.objectStore('photos'));
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function savePhotos(name) {
+  try {
+    const db = await photoDB();
+    const list = (PHOTOS.get(name) || []).map(ph => ph.file);
+    await dbTx(db, 'readwrite', st => { if (list.length) st.put(list, name); else st.delete(name); });
+  } catch(e) {}
+}
+async function loadPhotos() {
+  try {
+    const db = await photoDB();
+    const pairs = await new Promise((res, rej) => {
+      const tx = db.transaction('photos', 'readonly');
+      const st = tx.objectStore('photos');
+      const kq = st.getAllKeys(); const vq = st.getAll();
+      let keys = null, vals = null;
+      const fin = () => { if (keys && vals) res(keys.map((k, i) => [k, vals[i]])); };
+      kq.onsuccess = () => { keys = kq.result; fin(); };
+      vq.onsuccess = () => { vals = vq.result; fin(); };
+      kq.onerror = vq.onerror = () => rej(kq.error || vq.error);
+    });
+    pairs.forEach(([name, files]) => {
+      if (!cart.has(name) || !Array.isArray(files) || !files.length) return;
+      PHOTOS.set(name, files.map(f => ({ file: f, url: URL.createObjectURL(f) })));
+    });
+  } catch(e) {}
+}
+async function clearSavedPhotos() {
+  try { const db = await photoDB(); await dbTx(db, 'readwrite', st => st.clear()); } catch(e) {}
+}
 const esc = v => String(v == null ? '' : v);
 
 const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
@@ -82,7 +132,7 @@ function custBlock(name, v, p) {
           const th = document.createElement('div'); th.className = 'ph-th';
           const im = document.createElement('img'); im.src = ph.url; im.alt = 'Your photo ' + (i + 1);
           const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove photo');
-          x.onclick = () => { URL.revokeObjectURL(ph.url); list.splice(i, 1); draw(); };
+          x.onclick = () => { URL.revokeObjectURL(ph.url); list.splice(i, 1); draw(); savePhotos(name); };
           th.append(im, x); strip.appendChild(th);
         });
         if (list.length < cfg.photos) {
@@ -106,6 +156,7 @@ function custBlock(name, v, p) {
         input.value = '';
         if (skipped) cnt.textContent = 'Some files were skipped (max ' + cfg.photos + ', images only)';
         draw();
+        savePhotos(name);
         if (skipped) setTimeout(() => { cnt.textContent = list.length + ' of ' + cfg.photos; }, 2500);
       };
       w.append(strip, input, cnt);
@@ -220,7 +271,7 @@ function stepperFor(p) {
 function setQty(p, qty) {
   if (qty <= 0) cart.delete(p.name);
   else { const old = cart.get(p.name); cart.set(p.name, { price: p.price, qty, img: p.image || '', cust: (old && old.cust) || {} }); }
-  if (qty <= 0) PHOTOS.delete(p.name);
+  if (qty <= 0) { PHOTOS.delete(p.name); savePhotos(p.name); }
   saveCart(); renderPicker(); renderSummary();
 }
 
@@ -369,7 +420,7 @@ $('#orderForm').addEventListener('submit', ev => {
     ps.hidden = true; placing = false;
   }
 
-  cart.clear(); saveCart(); renderSummary();
+  cart.clear(); saveCart(); clearSavedPhotos(); renderSummary();
 });
 
 async function uploadAll(id, jobs, text, ps) {
@@ -407,7 +458,7 @@ $('#copyBtn').onclick = async ev => {
 };
 
 $('#newOrderBtn').onclick = () => {
-  $('#orderForm').reset(); PHOTOS.clear(); $('#photoStatus').hidden = true;
+  $('#orderForm').reset(); PHOTOS.clear(); clearSavedPhotos(); $('#photoStatus').hidden = true;
   $('#successView').hidden = true;
   $('#orderGrid').hidden = false;
   renderPicker(); renderSummary();
@@ -428,7 +479,8 @@ if (navToggle && topnav) {
 loadCart();
 PRODUCTS = (window.TTL && TTL_DEFAULTS.products) || [];
 renderPicker(); renderSummary();
+loadPhotos().then(() => renderSummary());
 if (window.TTL) {
   TTL.load({ onRefresh: applyData }).then(applyData);
   TTL.flushQueue();
-       }
+}
