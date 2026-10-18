@@ -139,7 +139,7 @@ orderForm.addEventListener('submit', ev => {
   document.getElementById('orderId').textContent = id;
   document.getElementById('orderSummary').textContent = text;
   document.getElementById('waSend').href =
-    `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+    `https://wa.me/${String(OWNER_WHATSAPP).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 
   orderView.hidden = true;
   successView.hidden = false;
@@ -193,7 +193,7 @@ if (queryForm) {
       `Message: ${msg}`,
     ].join('\n');
     document.getElementById('qWaSend').href =
-      `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+      `https://wa.me/${String(OWNER_WHATSAPP).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
     document.getElementById('querySuccess').hidden = false;
     if (window.TTL) TTL.submit('submitQuery', { name, contact, message: msg });
   });

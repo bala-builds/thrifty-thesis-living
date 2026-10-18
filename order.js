@@ -289,8 +289,17 @@ $('#orderForm').addEventListener('submit', ev => {
   const items = [...cart.entries()].filter(([,v]) => v.qty > 0);
   if (!items.length || !name || !phone || !address) return;
 
-  const miss = checkCustom(items);
   const err = $('#custError');
+  const phoneDigits = phone.replace(/\D/g, '');
+  if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+    err.textContent = 'Please enter a valid phone number (10 digits, with country code if you like).';
+    err.hidden = false;
+    $('#custPhone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    try { $('#custPhone').focus({ preventScroll: true }); } catch(e) {}
+    return;
+  }
+
+  const miss = checkCustom(items);
   if (miss) {
     err.textContent = miss.msg; err.hidden = false;
     miss.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -326,7 +335,7 @@ $('#orderForm').addEventListener('submit', ev => {
 
   $('#orderId').textContent = id;
   $('#orderSummary').textContent = text;
-  $('#waSend').href = `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
+  $('#waSend').href = `https://wa.me/${String(OWNER_WHATSAPP).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
   const tl = $('#trackLink');
   if (feat.track) { tl.href = 'track.html?id=' + encodeURIComponent(id); tl.hidden = false; $('#trackNote').hidden = false; }
   else { tl.hidden = true; $('#trackNote').hidden = true; }
