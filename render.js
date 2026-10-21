@@ -73,6 +73,15 @@
     const lines = document.querySelectorAll('#contact .contact-line span');
     if (lines[0] && c.instagram) lines[0].textContent = 'Instagram — ' + c.instagram;
     if (lines[1] && c.email) lines[1].textContent = 'Email — ' + c.email;
+    const ig = String(c.instagram || '').trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[\/?#].*$/, '');
+    const em = String(c.email || '').trim();
+    const foot = document.querySelectorAll('a[aria-label="Instagram"], a[aria-label="Email"]');
+    foot.forEach(a => {
+      if (a.getAttribute('aria-label') === 'Instagram' && /^[A-Za-z0-9._]+$/.test(ig)) { a.href = 'https://www.instagram.com/' + ig; a.target = '_blank'; a.rel = 'noopener'; }
+      if (a.getAttribute('aria-label') === 'Email' && /^[^\s@]+@[^\s@]+$/.test(em)) a.href = 'mailto:' + em;
+    });
+    if (lines[0] && /^[A-Za-z0-9._]+$/.test(ig)) lines[0].innerHTML = 'Instagram — <a href="https://www.instagram.com/' + ig + '" target="_blank" rel="noopener">' + ig + '</a>';
+    if (lines[1] && /^[^\s@]+@[^\s@]+$/.test(em)) lines[1].innerHTML = 'Email — <a href="mailto:' + em + '">' + em + '</a>';
 
     if (c.about_story) {
       const paras = c.about_story.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
