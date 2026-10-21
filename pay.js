@@ -16,8 +16,8 @@ function showPayment(id, total, status) {
     $('#proofBtn').disabled = true; st.className = 'pay-st'; st.textContent = 'Uploading…';
     try {
       const { b64 } = await TTL.shrinkImage(f);
-      await TTL.uploadProof({ order_id: id, phone: (document.getElementById('custPhone')||{}).value || '', b64, mime: 'image/jpeg' });
-      st.className = 'pay-st ok'; st.textContent = 'Screenshot received. Payment pending verification. We will confirm your order after we check it.';
+      await TTL.uploadProof({ order_id: id, phone: (window.__draft && window.__draft.phone) || (document.getElementById('custPhone')||{}).value || '', b64, mime: 'image/jpeg' });
+      if (window.proofStored) window.proofStored(); st.className = 'pay-st ok'; st.textContent = 'Screenshot received. Payment pending verification. We will confirm your order after we check it.';
     } catch(e) { st.className = 'pay-st err'; st.textContent = 'Upload failed (' + e.message + '). Try again, or send it on WhatsApp with order ' + id + '.'; $('#proofBtn').disabled = false; }
   };
 }
