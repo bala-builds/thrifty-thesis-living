@@ -144,17 +144,20 @@
   </div>
 
   <div class="order-success success" id="successView" hidden>
-    <div class="success-tick">✓</div>
-    <h3>Order placed!</h3>
+    <div class="success-tick" id="succTick" hidden>✓</div>
+    <h3 id="succTitle">Complete your payment</h3>
+    <p class="success-id" id="succSub">Your order is not placed until you upload your payment screenshot below.</p>
     <p class="success-id">Order <strong id="orderId"></strong></p>
     <pre class="success-summary" id="orderSummary"></pre>
     <div class="pay-block" id="payBlock" hidden></div>
     <div class="photo-status" id="photoStatus" hidden aria-live="polite"></div>
+    <div id="placedOnly" hidden>
     <a class="wa-btn" id="waSend" href="#" target="_blank" rel="noopener">Send order to the stall on WhatsApp</a>
     <a class="track-btn" id="trackLink" href="track.html" hidden>Track this order</a>
     <p class="track-note" id="trackNote" hidden>Save your order ID. You can check the status any time with your ID and phone number.</p>
     <button class="copy-btn" id="copyBtn">Copy order details</button>
     <button class="new-order-btn" id="newOrderBtn">Start a new order</button>
+    </div>
     <br><a class="back-link" href="index.html">Back to the stall</a>
   </div>
 
