@@ -453,6 +453,8 @@ $('#orderForm').addEventListener('submit', async ev => {
   $('#orderGrid').hidden = true;
   $('#successView').hidden = false;
   scrollTo({ top: 0, behavior: 'smooth' });
+  window.__draft = { id, total, text, phone };
+  try { localStorage.setItem('ttl_paydraft', JSON.stringify(window.__draft)); } catch(e) {}
   showPayment(id, total, res.status);
   try {
     const all = JSON.parse(localStorage.getItem('ttl_orders') || '[]');
@@ -541,3 +543,28 @@ if (window.TTL) {
 // Coming soon: show the panel and hide the form (CSS hides the rest)
 (function(){ const sync=()=>{ const on=document.documentElement.dataset.cs==='on'; const p=$('#csPanel'); if(p) p.hidden=!on; };
   sync(); new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-cs']}); })();
+
+
+// order is "placed" for the customer only after the payment screenshot is stored on the server
+window.proofStored = function () {
+  $('#succTick').hidden = false; $('#succTitle').textContent = 'Order placed!';
+  $('#succSub').innerHTML = 'Order <strong>' + ($('#orderId').textContent || '') + '</strong>. Payment pending verification.';
+  $('#placedOnly').hidden = false;
+  try { localStorage.removeItem('ttl_paydraft'); } catch(e) {}
+};
+// reload before uploading: bring the payment step back (order already exists on the server)
+(async function resumeDraft() {
+  let d = null; try { d = JSON.parse(localStorage.getItem('ttl_paydraft') || 'null'); } catch(e) {}
+  if (!d || !d.id || !window.TTL) return;
+  try {
+    const r = await TTL.trackOrder(d.id, d.phone);
+    if (r && r.ok && r.proof) { localStorage.removeItem('ttl_paydraft'); return; }
+    if (!(r && r.ok)) return;
+  } catch(e) { return; }
+  $('#orderId').textContent = d.id; $('#orderSummary').textContent = d.text || '';
+  const tl = $('#trackLink'); tl.href = 'track.html?id=' + encodeURIComponent(d.id);
+  $('#waSend').href = 'https://wa.me/' + String(OWNER_WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent(d.text || '');
+  window.__draft = d;
+  $('#orderGrid').hidden = true; $('#successView').hidden = false;
+  showPayment(d.id, d.total, 'ok');
+})();
