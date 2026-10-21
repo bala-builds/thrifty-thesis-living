@@ -7,7 +7,7 @@
 <meta name="description" content="Pick your keepsakes, tell us your customisation, and place your order with Thrifty Thesis Living.">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#2E4A39">
-<link rel="icon" href="logo.jpg">
+<link rel="icon" href="12-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=DM+Sans:wght@400;500;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
@@ -84,7 +84,7 @@
 
 <header class="topbar" id="topbar">
   <a class="brand" href="index.html">
-    <img src="logo.jpg" alt="Thrifty Thesis Living logo" class="topbar-logo">
+    <img src="12-logo.jpg" alt="Thrifty Thesis Living logo" class="topbar-logo">
     <span class="brand-text">
       <span class="topbar-name">Thrifty Thesis Living</span>
       <span class="topbar-tag">handcrafted keepsakes</span>
@@ -136,16 +136,18 @@
         <label>Customisation &amp; notes<textarea id="custNotes" rows="3" placeholder="Names, dates, occasion, colours, photo details…"></textarea></label>
         <p class="cust-error" id="custError" role="alert" hidden></p>
         <button type="submit" class="place-btn">Place order</button>
-        <p class="sum-note">No payment now — we confirm your order personally on WhatsApp.</p>
+        <p class="sum-note">After you place the order, you pay by UPI QR and upload the screenshot. We confirm the order after we verify your payment.</p>
       </form>
     </div>
   </div>
 
+  <div class="cs-panel" id="csPanel" hidden><h2>Coming soon</h2><p>Ordering opens soon. Please check back.</p></div>
   <div class="order-success success" id="successView" hidden>
     <div class="success-tick">✓</div>
     <h3>Order placed!</h3>
     <p class="success-id">Order <strong id="orderId"></strong></p>
     <pre class="success-summary" id="orderSummary"></pre>
+    <div class="pay-block" id="payBlock" hidden></div>
     <div class="photo-status" id="photoStatus" hidden aria-live="polite"></div>
     <a class="wa-btn" id="waSend" href="#" target="_blank" rel="noopener">Send order to the stall on WhatsApp</a>
     <a class="track-btn" id="trackLink" href="track.html" hidden>Track this order</a>
@@ -158,7 +160,7 @@
 </main>
 
 <footer class="footer">
-  <img src="logo.jpg" alt="" class="footer-logo">
+  <img src="12-logo.jpg" alt="" class="footer-logo">
   <p class="footer-name">Thrifty Thesis Living</p>
   <p class="footer-tag-small">handcrafted keepsakes</p>
   <p class="script footer-script">Your moments, in our hands.</p>
@@ -167,6 +169,7 @@
 </footer>
 
 <script src="store.js"></script>
+<script src="pay.js"></script>
 <script src="order.js"></script>
 </body>
 </html>
