@@ -18,6 +18,6 @@ function showPayment(id, total, status) {
       const { b64 } = await TTL.shrinkImage(f);
       await TTL.uploadProof({ order_id: id, phone: (window.__draft && window.__draft.phone) || (document.getElementById('custPhone')||{}).value || '', b64, mime: 'image/jpeg' });
       if (window.proofStored) window.proofStored(); st.className = 'pay-st ok'; st.textContent = 'Screenshot received. Payment pending verification. We will confirm your order after we check it.';
-    } catch(e) { st.className = 'pay-st err'; st.textContent = 'Upload failed (' + e.message + '). Try again, or send it on WhatsApp with order ' + id + '.'; $('#proofBtn').disabled = false; }
+    } catch(e) { st.className = 'pay-st err'; st.textContent = 'Upload failed: ' + e.message + '. Your order ' + id + ' is saved, so you do not need to order or pay again. Try again, or send the screenshot on WhatsApp with order ' + id + '.'; $('#proofBtn').disabled = false; }
   };
 }
