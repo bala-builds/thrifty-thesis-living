@@ -539,5 +539,5 @@ if (window.TTL) {
 
 
 // Coming soon: show the panel and hide the form (CSS hides the rest)
-(function(){ const sync=()=>{ const on=document.documentElement.dataset.cs==='on'; const p=$('#csPanel'); if(p) p.hidden=!on; const g=$('#orderGrid'); if(g && on) g.hidden=true; };
+(function(){ const sync=()=>{ const on=document.documentElement.dataset.cs==='on'; const p=$('#csPanel'); if(p) p.hidden=!on; };
   sync(); new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-cs']}); })();
