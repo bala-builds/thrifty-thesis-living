@@ -15,10 +15,10 @@ const TTL_DEFAULTS = {
   ],
   content: {
     whatsapp: '919999999999',
-    whatsapp_display: '+91 99999 99999 (demo number)',
+    whatsapp_display: '+91 99999 99999',
     instagram: '@thriftythesisliving',
     email: 'thriftythesisliving@gmail.com',
-    location: 'Gandhi Bazaar, Stall 14 — near the flower shops (demo address)',
+    location: 'Gandhi Bazaar, Stall 14 — near the flower shops',
     about_story: "Thrifty Thesis Living began as a small stall with a big idea: to turn everyday moments into timeless keepsakes. Each piece is made by hand, with care, for the people who make life special.",
     faqs: "[{\"q\": \"How do I place an order?\", \"a\": \"Add your items to your order, fill in your name, phone number and customisation notes, and place the order. Send it to us on WhatsApp when prompted — we confirm every order personally.\"}, {\"q\": \"How long does it take to dispatch?\", \"a\": \"Most pieces are ready in 3–5 days. Memory books with lots of photos can take a little longer — we tell you the exact date when we confirm your order.\"}, {\"q\": \"Can I request a custom design?\", \"a\": \"Yes — that is our favourite kind of order. Tell us your idea in the customisation note when you order, or message us through the contact form and we will work it out together.\"}, {\"q\": \"Do you take bulk or event orders?\", \"a\": \"We do — birthdays, weddings and housewarmings are our favourite. Message us through the contact form below with your date and quantity and we will work it out together.\"}, {\"q\": \"What if I want to make changes after ordering?\", \"a\": \"Message us on WhatsApp with your order ID as soon as possible. Since every piece is made by hand, we can usually adjust names, dates and photos before we start crafting.\"}]",
     reviews: "[{\"quote\": \"The memory book I ordered was absolutely beautiful. So well handmade and full of love!\", \"name\": \"Aishwarya\", \"stars\": 5}, {\"quote\": \"The keychain was the perfect gift. Amazing quality and super cute!\", \"name\": \"Rohan\", \"stars\": 5}, {\"quote\": \"The magic mirror is so elegant! Loved the packaging and attention to detail.\", \"name\": \"Sneha\", \"stars\": 5}]",
