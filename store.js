@@ -70,7 +70,7 @@ const TTL = window.TTL = (() => {
   async function load({onRefresh} = {}) {
     const cached = readCache();
     applyCs(cached && cached.content);
-    const first = cached || TTL_DEFAULTS;
+    const first = cached || { products: [], content: {}, features: null }; // never show made-up prices before real data
     if (TTL_API) {
       apiGet({action:'getData'}).then(data => {
         if (data && data.ok) {
@@ -200,7 +200,7 @@ const TTL = window.TTL = (() => {
     return out;
   }
   function bookFor(name) {
-    const c = readCache() || TTL_DEFAULTS;
+    const c = readCache(); if (!c) return null;
     const p = (c.products || []).find(x => x.name === name);
     return p ? customCfg(p).book : null;
   }
