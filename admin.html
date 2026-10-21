@@ -1061,26 +1061,34 @@ async function fetchPhoto(file_id) {
 }
 function orderPhotos(r) { return ((responses && responses.photos) || []).filter(p => String(p.order_id) === String(r.order_id)); }
 async function loadPhotos(r) {
-  const list = orderPhotos(r);
+  const all = orderPhotos(r);
+  const proofs = all.filter(p => Number(p.line) === 99), list = all.filter(p => Number(p.line) !== 99);
   const host = $('#ordPhotos');
-  if (!list.length) return;
-  host.innerHTML = '<div class="dl" style="margin-bottom:4px">Customer photos</div><div class="pgrid"></div>';
-  const grid = host.querySelector('.pgrid');
-  const cells = list.map(p => {
-    const c = document.createElement('div'); c.className = 'pcell';
-    c.innerHTML = '<div class="pimg">Loading…</div>';
-    grid.appendChild(c); return [p, c];
-  });
-  for (const [p, c] of cells) {
-    try {
-      const url = await fetchPhoto(p.file_id);
-      const box = c.querySelector('.pimg'); box.innerHTML = '';
-      const im = document.createElement('img'); im.src = url; im.alt = p.name || 'photo'; box.appendChild(im);
-      box.onclick = () => window.open(url, '_blank');
-      const a = document.createElement('a'); a.href = url; a.download = p.name || 'photo.jpg'; a.textContent = 'Download';
-      c.appendChild(a);
-    } catch(e) { c.querySelector('.pimg').textContent = 'Could not load'; }
-  }
+  let html = '<div class="dl" style="margin-bottom:4px">Payment screenshot</div>';
+  html += proofs.length
+    ? '<div class="pgrid" id="proofGrid"></div><div class="ctl-note" style="margin-bottom:10px">Uploaded by the customer. Check it against your bank or UPI app before confirming the order. Seeing it here does not mean the payment arrived.</div>'
+    : '<div class="ctl-note" style="margin-bottom:10px" id="proofNone">No payment screenshot uploaded yet.</div>';
+  if (list.length) html += '<div class="dl" style="margin-bottom:4px">Customer photos</div><div class="pgrid" id="custGrid"></div>';
+  host.innerHTML = html;
+  const fill = async (grid, items) => {
+    const cells = items.map(p => {
+      const c = document.createElement('div'); c.className = 'pcell';
+      c.innerHTML = '<div class="pimg">Loading…</div>';
+      grid.appendChild(c); return [p, c];
+    });
+    for (const [p, c] of cells) {
+      try {
+        const url = await fetchPhoto(p.file_id);
+        const box = c.querySelector('.pimg'); box.innerHTML = '';
+        const im = document.createElement('img'); im.src = url; im.alt = p.name || 'photo'; box.appendChild(im);
+        box.onclick = () => window.open(url, '_blank');
+        const a = document.createElement('a'); a.href = url; a.download = p.name || 'photo.jpg'; a.textContent = 'Download';
+        c.appendChild(a);
+      } catch(e) { c.querySelector('.pimg').textContent = 'Could not load'; }
+    }
+  };
+  const pg = host.querySelector('#proofGrid'); if (pg) await fill(pg, proofs);
+  const cg = host.querySelector('#custGrid'); if (cg) await fill(cg, list);
 }
 
 async function printSlip(r) {
