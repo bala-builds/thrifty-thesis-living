@@ -1036,20 +1036,20 @@ function buildControls(r) {
       const d = await TTL.adminSetStatus(token, r.order_id, { status: sel.value, payment: pay.value });
       if (!d || !d.ok) throw new Error(d && d.error || 'not saved');
       r.status = sel.value; r.payment = pay.value;
-      msg.textContent = 'Saved ✓'; toast('Order ' + r.order_id + ' is now ' + sel.value);
+      $('#ordCtl').innerHTML = ''; buildControls(r); msg.textContent = 'Saved ✓'; toast('Order ' + r.order_id + ' is now ' + sel.value);
       renderOrders(); await loadResponses();
     } catch(e) { msg.textContent = 'Save failed: ' + e.message; toast('Status not saved — ' + e.message, 'err'); }
     save.disabled = false;
   };
   row.append(sel, pay, save);
   const wa = document.createElement('div'); wa.className = 'wa-row';
-  const _isConf = (r.status || 'New') === 'Confirmed';
+  const _isConf = (r.status || 'New') === 'Confirmed' && ['Paid','Advance'].includes(r.payment || 'Unpaid');
   (_isConf ? ['Confirmed','Ready','Delivered'] : ['Ready','Delivered']).forEach(k => {
     const a = document.createElement('a'); a.className = 'btn wa'; a.target = '_blank'; a.rel = 'noopener';
     a.href = waMsg(r, k); a.textContent = k === 'Confirmed' ? 'Send confirmation on WhatsApp' : 'WhatsApp: ' + k; wa.appendChild(a);
   });
   const note = document.createElement('div'); note.className = 'ctl-note';
-  note.textContent = 'WhatsApp buttons open a ready message to the customer. You press send.';
+  note.textContent = 'WhatsApp buttons open a ready message to the customer. You press send. The confirmation button appears after you save the order as Confirmed with payment set to Paid or Advance.';
   box.append(row, msg, wa, note);
   $('#ordCtl').appendChild(box);
 }
@@ -1068,7 +1068,7 @@ async function loadPhotos(r) {
   let html = '<div class="dl" style="margin-bottom:4px">Payment screenshot</div>';
   html += proofs.length
     ? '<div class="pgrid" id="proofGrid"></div><div class="ctl-note" style="margin-bottom:10px">Uploaded by the customer. Check it against your bank or UPI app before confirming the order. Seeing it here does not mean the payment arrived.</div>'
-    : '<div class="ctl-note" style="margin-bottom:10px" id="proofNone">No payment screenshot uploaded yet.</div>';
+    : '<div class="ctl-note" style="margin-bottom:10px" id="proofNone">Draft: no payment screenshot uploaded yet. The customer has not finished placing this order.</div>';
   if (list.length) html += '<div class="dl" style="margin-bottom:4px">Customer photos</div><div class="pgrid" id="custGrid"></div>';
   host.innerHTML = html;
   const fill = async (grid, items) => {
