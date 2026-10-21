@@ -894,7 +894,7 @@ function renderTable(wrap, rows, cols, onRow) {
       if (c[1] === 'ts') { try { v = new Date(v).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }); } catch(e) {} }
       if (c[1] === 'total' && v !== '') v = '₹' + Number(v).toLocaleString('en-IN');
       if (c[1] === 'status') { const b = document.createElement('span'); b.className = 'sbadge st-' + (v || 'New'); b.textContent = v || 'New'; td.appendChild(b); }
-      else if (c[1] === 'payment') { const b = document.createElement('span'); b.className = 'sbadge pay-' + (v || 'Unpaid'); b.textContent = v || 'Unpaid'; td.appendChild(b); }
+      else if (c[1] === 'payment') { const b = document.createElement('span'); b.className = 'sbadge pay-' + (v || 'Unpaid'); b.textContent = v || 'Unpaid'; td.appendChild(b); const hp = ((responses && responses.photos) || []).some(p => String(p.order_id) === String(r.order_id) && Number(p.line) === 99); const s2 = document.createElement('small'); s2.style.display = 'block'; s2.textContent = hp ? 'Screenshot received' : 'Awaiting screenshot'; td.appendChild(s2); }
       else td.textContent = v;
       tr.appendChild(td);
     });
