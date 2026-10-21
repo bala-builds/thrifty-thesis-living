@@ -58,6 +58,7 @@ document.addEventListener('click', ev => {
   const card = btn.closest('.card');
   if (!card || !card.dataset.item) return;
   const name = card.dataset.item, price = +card.dataset.price;
+  if (TTL.bookFor(name)) { location.href = 'order.html'; return; } // books need the photo-count choice on the order page
   const e = cart.get(name) || {price, qty:0, img: card.dataset.image || THUMBS[name] || ''};
   e.qty++; cart.set(name, e);
   btn.classList.add('added'); btn.textContent = 'Added ✓';
@@ -78,7 +79,7 @@ function renderCart(){
   for (const [name, v] of items){
     total += v.price * v.qty;
     const li = document.createElement('li');
-    li.innerHTML = `<img class="li-thumb" src="${v.img || THUMBS[name] || 'logo.jpg'}" alt=""><span class="li-name">${name}</span>
+    li.innerHTML = `<img class="li-thumb" src="${v.img || THUMBS[name] || '12-logo.jpg'}" alt=""><span class="li-name">${name}</span>
       <span class="li-qty">
         <button data-act="dec" aria-label="Remove one">−</button>
         <span>${v.qty}</span>
@@ -109,7 +110,7 @@ cartBtn.onclick = openDrawer;
 drawerClose.onclick = closeDrawer;
 overlay.onclick = closeDrawer;
 
-orderForm.addEventListener('submit', ev => {
+orderForm.addEventListener('submit', async ev => {
   ev.preventDefault();
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
@@ -118,6 +119,9 @@ orderForm.addEventListener('submit', ev => {
   const items = [...cart.entries()].filter(([,v]) => v.qty > 0);
   if (!items.length || !name || !phone || !address) return;
 
+  if (items.some(([n]) => TTL.bookFor(n))) { alert('Memory books are ordered on the order page (photo count and photos). Opening it now.'); location.href = 'order.html'; return; }
+  const st = await TTL.freshState();
+  if (!st.known || st.on) { alert(st.on ? 'Ordering is paused right now (Coming soon). Nothing was placed.' : 'Could not check the shop just now. Nothing was placed. Please try again.'); return; }
   const total = items.reduce((s,[,v]) => s + v.price*v.qty, 0);
   const id = 'TTL-' + Date.now().toString(36).toUpperCase().slice(-6);
 
@@ -141,14 +145,17 @@ orderForm.addEventListener('submit', ev => {
   document.getElementById('waSend').href =
     `https://wa.me/${String(OWNER_WHATSAPP).replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 
-  orderView.hidden = true;
-  successView.hidden = false;
-
-  if (window.TTL) TTL.submit('submitOrder', {
+  const orderFields = {
     order_id: id, name, phone, address, notes,
     items_json: JSON.stringify(items.map(([n,v]) => ({item:n, qty:v.qty, price:v.price}))),
     total,
-  });
+  };
+  const res = await TTL.submitOrderConfirmed(orderFields);
+  if (res.status === 'refused') { alert(res.paused ? 'Ordering is paused right now (Coming soon). Nothing was placed.' : 'The shop did not accept this order: ' + res.error); return; }
+  if (res.status === 'unknown') TTL.holdOrder(orderFields);
+  orderView.hidden = true;
+  successView.hidden = false;
+  showPayment(id, total, res.status);
 
   // keep a local copy of placed orders
   try {
