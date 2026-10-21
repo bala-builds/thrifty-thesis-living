@@ -131,6 +131,7 @@
 
   if (window.TTL) {
     TTL.load({ onRefresh: apply }).then(apply);
+    setTimeout(() => { document.querySelectorAll('.price').forEach(e => { if (e.textContent === '…') e.textContent = 'Reload for price'; }); }, 15000);
     TTL.flushQueue();
   }
 })();
