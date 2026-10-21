@@ -11,7 +11,7 @@
 <meta property="og:description" content="Memory books, customized keychains and magic mirrors — made by hand, for your people.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="hero.jpg">
-<link rel="icon" href="logo.jpg">
+<link rel="icon" href="12-logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=DM+Sans:wght@400;500;700&family=Jost:wght@500;600&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
 
 <header class="topbar" id="topbar">
   <a class="brand" href="#top">
-    <img src="logo.jpg" alt="Thrifty Thesis Living logo" class="topbar-logo">
+    <img src="12-logo.jpg" alt="Thrifty Thesis Living logo" class="topbar-logo">
     <span class="brand-text">
       <span class="topbar-name">Thrifty Thesis Living</span>
       <span class="topbar-tag">handcrafted keepsakes</span>
@@ -298,7 +298,7 @@
 
 
 <footer class="footer">
-  <img src="logo.jpg" alt="" class="footer-logo">
+  <img src="12-logo.jpg" alt="" class="footer-logo">
   <p class="footer-name">Thrifty Thesis Living</p>
   <p class="footer-tag-small">handcrafted keepsakes</p>
   <p class="script footer-script">Your moments, in our hands.</p>
@@ -354,6 +354,7 @@
     <h3>Order placed!</h3>
     <p class="success-id">Order <strong id="orderId"></strong></p>
     <pre class="success-summary" id="orderSummary"></pre>
+    <div class="pay-block" id="payBlock" hidden></div>
     <a class="wa-btn" id="waSend" href="#" target="_blank" rel="noopener">Send order to the stall on WhatsApp</a>
     <button class="copy-btn" id="copyBtn">Copy order details</button>
     <button class="new-order-btn" id="newOrderBtn">Start a new order</button>
@@ -362,6 +363,7 @@
 
 <script src="store.js"></script>
 <script src="render.js"></script>
+<script src="pay.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
