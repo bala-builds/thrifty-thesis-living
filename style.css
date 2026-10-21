@@ -474,3 +474,24 @@ html[data-cs="on"]:not([data-admin]) .price::after, html[data-cs="on"]:not([data
 .cs-banner h2{font-size:1.4rem}.cs-banner p{margin:0}
 html[data-cs="on"]:not([data-admin]) #yourOrder{display:none !important}
 html[data-cs="on"]:not([data-admin]) .order-grid{grid-template-columns:1fr !important;max-width:760px}
+
+/* ---- header: no wrapping, clean spacing, menu collapses before it gets crowded ---- */
+.topbar{flex-wrap:nowrap}
+.brand{flex:0 0 auto}
+.brand-text,.topnav a,.cart-btn,.cart-label{white-space:nowrap}
+.topnav{gap:clamp(14px,1.6vw,26px);flex:1 1 auto;justify-content:flex-end;margin-left:auto}
+.cart-btn{flex:0 0 auto}
+@media (max-width:1260px){
+  .nav-toggle{display:block}
+  .topnav{
+    display:none;position:absolute;top:100%;left:0;right:0;
+    flex-direction:column;gap:0;background:var(--cream);
+    border-bottom:1px solid var(--line);box-shadow:var(--shadow-sm);
+    padding:8px 5% 14px;margin-left:0;z-index:49;justify-content:flex-start;
+  }
+  .topnav.open{display:flex}
+  .topnav a{padding:12px 2px;border-bottom:1px solid var(--line);font-size:1rem}
+  .topnav a:last-child{border-bottom:0}
+  .cart-btn{margin-left:0}
+}
+@media (max-width:480px){.topbar{gap:12px}.topbar-name{font-size:1.02rem}.topbar-tag{letter-spacing:.2em}}
