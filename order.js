@@ -238,6 +238,7 @@ function groupOf(p) { return ['books','keychains','mirrors'].includes(p.category
 function renderPicker() {
   const picker = $('#picker');
   picker.innerHTML = '';
+  if (!PRODUCTS.length) { const m = document.createElement('p'); m.id = 'pickLoading'; m.className = 'cust-hint'; m.textContent = 'Loading prices…'; picker.appendChild(m); return; }
   for (const [cat, title, script] of GROUPS) {
     const items = PRODUCTS.filter(p => groupOf(p) === cat);
     if (!items.length) continue;
@@ -526,11 +527,12 @@ if (navToggle && topnav) {
 
 // ---------- boot ----------
 loadCart();
-PRODUCTS = (window.TTL && TTL_DEFAULTS.products) || [];
+PRODUCTS = [];
 renderPicker(); renderSummary();
 loadPhotos().then(() => renderSummary());
 if (window.TTL) {
   TTL.load({ onRefresh: applyData }).then(applyData);
+  setTimeout(() => { const m = document.getElementById('pickLoading'); if (m) m.textContent = 'Could not load prices. Please check your connection and reload the page.'; }, 15000);
   TTL.flushQueue();
 }
 
