@@ -95,7 +95,7 @@
       }
     }
 
-    if (c.reviews) {
+    if (false && c.reviews) {
       try {
         const reviews = JSON.parse(c.reviews);
         const grid = document.querySelector('#reviewsGrid');
