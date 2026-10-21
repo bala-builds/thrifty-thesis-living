@@ -206,21 +206,35 @@ const TTL = window.TTL = (() => {
   }
 
   // shrink a photo on the device before upload (about 1600px JPEG)
-  function shrinkImage(file, maxDim = 1600, quality = 0.82) {
+  function drawToJpeg(src, w, h, maxDim, quality) {
+    const scale = Math.min(1, maxDim / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return { b64: c.toDataURL('image/jpeg', quality).split(',')[1], w, h };
+  }
+  function viaImg(url, maxDim, quality) {
     return new Promise((res, rej) => {
       const img = new Image();
-      const url = URL.createObjectURL(file);
-      img.onload = () => {
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.width * scale)); c.height = Math.max(1, Math.round(img.height * scale));
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        res({ b64: c.toDataURL('image/jpeg', quality).split(',')[1], w: img.width, h: img.height });
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read this photo')); };
+      img.onload = () => { try { res(drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, maxDim, quality)); } catch(e) { rej(e); } };
+      img.onerror = () => rej(new Error('img decode'));
       img.src = url;
     });
+  }
+  function readB64(file) {
+    return new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.onerror = () => rej(new Error('read')); fr.readAsDataURL(file); });
+  }
+  // shrink a photo on the device before upload (about 1600px JPEG). Tries several decoders before giving up.
+  async function shrinkImage(file, maxDim = 1600, quality = 0.82) {
+    if (!file || !file.size) throw new Error('This file is empty. Please choose the screenshot again');
+    let lastErr;
+    const url = URL.createObjectURL(file);
+    try { return await viaImg(url, maxDim, quality); } catch(e) { lastErr = e; } finally { URL.revokeObjectURL(url); }
+    if (typeof createImageBitmap === 'function') {
+      try { const bm = await createImageBitmap(file); const r = drawToJpeg(bm, bm.width, bm.height, maxDim, quality); try { bm.close(); } catch(e) {} return r; } catch(e) { lastErr = e; }
+    }
+    try { const du = await readB64(file); return await viaImg(du, maxDim, quality); } catch(e) { lastErr = e; }
+    throw new Error('Could not read this file (' + (file.type || 'unknown type') + ', ' + Math.round(file.size / 1024) + ' KB). Please choose a normal screenshot or photo (JPG or PNG)');
   }
 
   async function postJSON(item) {
