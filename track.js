@@ -23,6 +23,8 @@ function render(d) {
   const items = (d.items || []).map(i => (i.qty || 1) + ' × ' + i.item).join(', ');
   let html = `<div class="track-now"><span class="pill ${cancelled ? 'cancel' : d.status === 'Delivered' ? 'done' : ''}"></span><span style="color:var(--muted);font-size:.85rem">Order ${d.order_id}</span></div>`;
   html += `<p class="track-items"></p>`;
+  const pay = d.payment === 'Paid' ? 'Payment verified' : d.payment === 'Advance' ? 'Advance payment verified' : d.proof ? 'Payment pending verification' : 'Awaiting payment';
+  html += `<p class="track-msg" id="trPay"></p>`;
   if (cancelled) {
     html += `<p class="track-msg">This order was cancelled. Message us on WhatsApp if that is a surprise.</p>`;
   } else {
@@ -34,6 +36,7 @@ function render(d) {
   const box = $('#tResult'); box.innerHTML = html; box.hidden = false;
   box.querySelector('.pill').textContent = LABEL[d.status] || d.status;
   box.querySelector('.track-items').textContent = items;
+  box.querySelector('#trPay').textContent = pay;
 }
 
 $('#trackForm').addEventListener('submit', async ev => {

@@ -136,16 +136,18 @@
         <label>Customisation &amp; notes<textarea id="custNotes" rows="3" placeholder="Names, dates, occasion, colours, photo details…"></textarea></label>
         <p class="cust-error" id="custError" role="alert" hidden></p>
         <button type="submit" class="place-btn">Place order</button>
-        <p class="sum-note">No payment now — we confirm your order personally on WhatsApp.</p>
+        <p class="sum-note">After you place the order, you pay by UPI QR and upload the screenshot. We confirm the order after we verify your payment.</p>
       </form>
     </div>
   </div>
 
+  <div class="cs-panel" id="csPanel" hidden><h2>Coming soon</h2><p>Ordering opens soon. Please check back.</p></div>
   <div class="order-success success" id="successView" hidden>
     <div class="success-tick">✓</div>
     <h3>Order placed!</h3>
     <p class="success-id">Order <strong id="orderId"></strong></p>
     <pre class="success-summary" id="orderSummary"></pre>
+    <div class="pay-block" id="payBlock" hidden></div>
     <div class="photo-status" id="photoStatus" hidden aria-live="polite"></div>
     <a class="wa-btn" id="waSend" href="#" target="_blank" rel="noopener">Send order to the stall on WhatsApp</a>
     <a class="track-btn" id="trackLink" href="track.html" hidden>Track this order</a>
@@ -166,7 +168,9 @@
   <p class="footer-small">© 2026 Thrifty Thesis Living. Made with love for your people.</p>
 </footer>
 
+<script src="preview-mock.js"></script>
 <script src="store.js"></script>
+<script src="pay.js"></script>
 <script src="order.js"></script>
 </body>
 </html>

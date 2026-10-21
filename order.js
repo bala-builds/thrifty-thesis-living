@@ -88,6 +88,7 @@ function custBlock(name, v, p) {
   const cfg = TTL.customCfg(p);
   const feat = TTL.features();
   const photosOn = cfg.photos > 0 && feat.photos;
+  const limit = () => (cfg.book ? Number((v.cust || {}).count) || 0 : cfg.photos);
   const hasAny = cfg.design.length || cfg.name || cfg.photos || cfg.note;
   if (!hasAny) return null;
   v.cust = v.cust || {};
@@ -100,6 +101,21 @@ function custBlock(name, v, p) {
     const t = document.createElement('span'); t.textContent = label + (req ? '' : ' (optional)');
     w.append(t, el); box.appendChild(w); return w;
   };
+  if (cfg.book) {
+    const b = cfg.book, sel = document.createElement('select');
+    if (!b.ok) {
+      sel.innerHTML = '<option value="">Not available yet</option>'; sel.disabled = true; sel.dataset.req = '1'; sel.dataset.field = 'bookcount';
+      mk('Number of photos', sel, true);
+      const m = document.createElement('p'); m.className = 'cust-hint'; m.textContent = 'This book is not set up for ordering yet. Please message us.'; box.appendChild(m);
+    } else {
+      sel.innerHTML = '<option value="">Choose number of photos</option>';
+      b.options.forEach(op => { const e = document.createElement('option'); e.value = op.images; e.textContent = op.images + ' photos (' + op.pages + ' pages) — ' + rupee(op.price); sel.appendChild(e); });
+      sel.value = v.cust.count || '';
+      sel.onchange = () => { v.cust.count = sel.value ? Number(sel.value) : ''; const l = PHOTOS.get(name) || []; while (l.length > limit()) { URL.revokeObjectURL(l.pop().url); } bookPriceFix(name); saveCart(); savePhotos(name); renderPicker(); renderSummary(); };
+      sel.dataset.req = '1'; sel.dataset.field = 'bookcount';
+      mk('Number of photos', sel, true);
+    }
+  }
   if (cfg.design.length) {
     const sel = document.createElement('select');
     sel.innerHTML = '<option value="">Choose a design</option>' + cfg.design.map(d => `<option></option>`).join('');
@@ -119,7 +135,7 @@ function custBlock(name, v, p) {
   if (cfg.photos > 0) {
     const w = document.createElement('div'); w.className = 'cust-f cust-photos';
     const t = document.createElement('span');
-    t.textContent = (cfg.photos > 1 ? 'Your photos' : 'Your photo') + (cfg.photoReq ? '' : ' (optional)');
+    t.textContent = (cfg.book || cfg.photos > 1 ? 'Your photos' : 'Your photo') + (cfg.photoReq ? '' : ' (optional)');
     w.appendChild(t);
     if (photosOn) {
       const strip = document.createElement('div'); strip.className = 'ph-strip'; strip.dataset.field = 'photos';
@@ -135,13 +151,13 @@ function custBlock(name, v, p) {
           x.onclick = () => { URL.revokeObjectURL(ph.url); list.splice(i, 1); draw(); savePhotos(name); };
           th.append(im, x); strip.appendChild(th);
         });
-        if (list.length < cfg.photos) {
+        if (list.length < limit()) {
           const add = document.createElement('button'); add.type = 'button'; add.className = 'ph-add';
           add.innerHTML = '<b>+</b><span>' + (list.length ? 'Add more' : 'Add photo') + '</span>';
           add.onclick = () => input.click();
           strip.appendChild(add);
         }
-        cnt.textContent = list.length + ' of ' + cfg.photos;
+        cnt.textContent = list.length + ' of ' + (limit() || '?');
       };
       const cnt = document.createElement('small'); cnt.className = 'ph-count';
       input.onchange = () => {
@@ -150,14 +166,14 @@ function custBlock(name, v, p) {
         let skipped = 0;
         files.forEach(f => {
           if (!/^image\//.test(f.type) && !/\.(heic|heif|jpe?g|png|webp)$/i.test(f.name)) { skipped++; return; }
-          if (list.length >= cfg.photos) { skipped++; return; }
+          if (list.length >= limit()) { skipped++; return; }
           list.push({ file: f, url: URL.createObjectURL(f) });
         });
         input.value = '';
-        if (skipped) cnt.textContent = 'Some files were skipped (max ' + cfg.photos + ', images only)';
+        if (skipped) cnt.textContent = 'Some files were skipped (max ' + limit() + ', images only)';
         draw();
         savePhotos(name);
-        if (skipped) setTimeout(() => { cnt.textContent = list.length + ' of ' + cfg.photos; }, 2500);
+        if (skipped) setTimeout(() => { cnt.textContent = list.length + ' of ' + (limit() || '?'); }, 2500);
       };
       w.append(strip, input, cnt);
       draw();
@@ -189,7 +205,12 @@ function checkCustom(items) {
     if (!box) continue;
     const need = [...box.querySelectorAll('[data-req="1"]')];
     for (const el of need) {
-      if (el.dataset.field === 'photos') { if (!(PHOTOS.get(name) || []).length) return {el, msg: 'Please add a photo for ' + name}; }
+      if (el.dataset.field === 'bookcount') { if (el.disabled) return {el, msg: name + ' is not set up for ordering yet. Please message us.'}; if (!el.value) return {el, msg: 'Please choose the number of photos for ' + name}; }
+      else if (el.dataset.field === 'photos') {
+        const have = (PHOTOS.get(name) || []).length, cv = cart.get(name) || {}, want = Number((cv.cust || {}).count) || 0;
+        if (want && have !== want) return {el, msg: name + ': please upload exactly ' + want + ' photos (you have ' + have + ')'};
+        if (!have) return {el, msg: 'Please add a photo for ' + name};
+      }
       else if (!String(el.value || '').trim()) return {el, msg: 'Please fill in ' + (el.dataset.field === 'design' ? 'the design' : 'the name to print') + ' for ' + name};
     }
   }
@@ -268,9 +289,18 @@ function stepperFor(p) {
   return st;
 }
 
+// book-priced items: price comes from the chosen image-count option, never from the old fixed price
+function bookPriceFix(name) {
+  const v = cart.get(name), p = PRODUCTS.find(x => x.name === name); if (!v || !p) return;
+  const b = TTL.customCfg(p).book; if (!b) return;
+  const opt = b.ok && b.options.find(x => x.images === Number((v.cust || {}).count));
+  if (opt) v.price = opt.price;
+  else { v.cust = v.cust || {}; v.cust.count = ''; v.price = b.ok ? b.options[0].price : 0; }
+}
 function setQty(p, qty) {
   if (qty <= 0) cart.delete(p.name);
   else { const old = cart.get(p.name); cart.set(p.name, { price: p.price, qty, img: p.image || '', cust: (old && old.cust) || {} }); }
+  if (qty > 0) bookPriceFix(p.name);
   if (qty <= 0) { PHOTOS.delete(p.name); savePhotos(p.name); }
   saveCart(); renderPicker(); renderSummary();
 }
@@ -315,6 +345,7 @@ function reconcileCart() {
     const p = PRODUCTS.find(x => x.name === name);
     if (!p) { cart.delete(name); continue; }
     cart.set(name, { price: p.price, qty: v.qty, img: p.image || v.img, cust: v.cust || {} });
+    bookPriceFix(name);
   }
   saveCart();
 }
@@ -330,7 +361,7 @@ function applyData(data) {
 
 // ---------- place order ----------
 let placing = false;
-$('#orderForm').addEventListener('submit', ev => {
+$('#orderForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   if (placing) return;
   const name = $('#custName').value.trim();
@@ -359,6 +390,15 @@ $('#orderForm').addEventListener('submit', ev => {
   }
   err.hidden = true;
   placing = true;
+
+  // never trust the cache at checkout: ask the shop right now
+  const btn = $('#orderForm .place-btn'); if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  const st = await TTL.freshState();
+  if (btn) { btn.disabled = false; btn.textContent = 'Place order'; }
+  if (!st.known || st.on) {
+    err.textContent = st.on ? 'Ordering is paused right now (Coming soon). Nothing was placed.' : 'Could not check the shop just now. Nothing was placed. Please try again.';
+    err.hidden = false; placing = false; return;
+  }
 
   const feat = TTL.features();
   const total = items.reduce((s,[,v]) => s + v.price * v.qty, 0);
@@ -391,19 +431,28 @@ $('#orderForm').addEventListener('submit', ev => {
   if (feat.track) { tl.href = 'track.html?id=' + encodeURIComponent(id); tl.hidden = false; $('#trackNote').hidden = false; }
   else { tl.hidden = true; $('#trackNote').hidden = true; }
 
-  $('#orderGrid').hidden = true;
-  $('#successView').hidden = false;
-  scrollTo({ top: 0, behavior: 'smooth' });
 
   const custom = items.map(([n,v]) => ({ item: n, qty: v.qty, design: (v.cust||{}).design || '', name: ((v.cust||{}).name || '').trim(),
     note: ((v.cust||{}).note || '').trim(), photos: (PHOTOS.get(n) || []).length }));
-  if (window.TTL) TTL.submit('submitOrder', {
+  const orderFields = {
     order_id: id, name, phone, address, notes,
     items_json: JSON.stringify(items.map(([n,v]) => ({ item: n, qty: v.qty, price: v.price }))),
     custom_json: JSON.stringify(custom),
     total,
-  });
+  };
 
+  if (btn) { btn.disabled = true; btn.textContent = 'Placing order…'; }
+  const res = await TTL.submitOrderConfirmed(orderFields);
+  if (btn) { btn.disabled = false; btn.textContent = 'Place order'; }
+  if (res.status === 'refused') {
+    err.textContent = res.paused ? 'Ordering is paused right now (Coming soon). Nothing was placed.' : 'The shop did not accept this order: ' + res.error + '. Nothing was placed.';
+    err.hidden = false; placing = false; return;
+  }
+  if (res.status === 'unknown') TTL.holdOrder(orderFields); // pending: kept and retried, buyer told
+  $('#orderGrid').hidden = true;
+  $('#successView').hidden = false;
+  scrollTo({ top: 0, behavior: 'smooth' });
+  showPayment(id, total, res.status);
   try {
     const all = JSON.parse(localStorage.getItem('ttl_orders') || '[]');
     all.push({ id, at: new Date().toISOString(), name, phone, address, notes,
@@ -484,3 +533,9 @@ if (window.TTL) {
   TTL.load({ onRefresh: applyData }).then(applyData);
   TTL.flushQueue();
 }
+
+
+
+// Coming soon: show the panel and hide the form (CSS hides the rest)
+(function(){ const sync=()=>{ const on=document.documentElement.dataset.cs==='on'; const p=$('#csPanel'); if(p) p.hidden=!on; const g=$('#orderGrid'); if(g && on) g.hidden=true; };
+  sync(); new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['data-cs']}); })();
