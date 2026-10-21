@@ -55,6 +55,16 @@ async function loadPhotos() {
 async function clearSavedPhotos() {
   try { const db = await photoDB(); await dbTx(db, 'readwrite', st => st.clear()); } catch(e) {}
 }
+const PEND_KEY = '__pending_upload';
+async function savePending(rec) { try { const db = await photoDB(); await dbTx(db, 'readwrite', st => st.put(rec, PEND_KEY)); } catch(e) {} }
+async function clearPending() { try { const db = await photoDB(); await dbTx(db, 'readwrite', st => st.delete(PEND_KEY)); } catch(e) {} }
+async function readPending() {
+  try {
+    const db = await photoDB();
+    return await new Promise(res => { const rq = db.transaction('photos', 'readonly').objectStore('photos').get(PEND_KEY); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null); });
+  } catch(e) { return null; }
+}
+async function clearThenSavePending(rec) { await clearSavedPhotos(); if (rec) await savePending(rec); }
 const esc = v => String(v == null ? '' : v);
 
 const rupee = n => '₹' + Number(n).toLocaleString('en-IN');
@@ -472,7 +482,8 @@ $('#orderForm').addEventListener('submit', async ev => {
     ps.hidden = true; placing = false;
   }
 
-  cart.clear(); saveCart(); clearSavedPhotos(); renderSummary();
+  clearThenSavePending(photoTotal && feat.photos ? { id, phone, text, jobs: photoJobs.map(x => ({ line: x.line, idx: x.idx, item: x.item, file: x.file })) } : null);
+  cart.clear(); saveCart(); renderSummary();
 });
 
 async function uploadAll(id, jobs, text, ps) {
@@ -493,6 +504,7 @@ async function uploadAll(id, jobs, text, ps) {
   const ok = got != null && got >= jobs.length;
   PHOTOS.clear();
   if (ok) {
+    clearPending();
     ps.className = 'photo-status ok';
     ps.innerHTML = `<b>All ${jobs.length} photo${jobs.length > 1 ? 's' : ''} received ✓</b><span>We will check them and confirm on WhatsApp.</span>`;
   } else {
@@ -552,19 +564,32 @@ window.proofStored = function () {
   $('#placedOnly').hidden = false;
   try { localStorage.removeItem('ttl_paydraft'); } catch(e) {}
 };
-// reload before uploading: bring the payment step back (order already exists on the server)
+// reload before uploading: bring the pending step back (order already exists on the server)
 (async function resumeDraft() {
+  if (!window.TTL) return;
   let d = null; try { d = JSON.parse(localStorage.getItem('ttl_paydraft') || 'null'); } catch(e) {}
-  if (!d || !d.id || !window.TTL) return;
-  try {
-    const r = await TTL.trackOrder(d.id, d.phone);
-    if (r && r.ok && r.proof) { localStorage.removeItem('ttl_paydraft'); return; }
-    if (!(r && r.ok)) return;
-  } catch(e) { return; }
-  $('#orderId').textContent = d.id; $('#orderSummary').textContent = d.text || '';
-  const tl = $('#trackLink'); tl.href = 'track.html?id=' + encodeURIComponent(d.id);
-  $('#waSend').href = 'https://wa.me/' + String(OWNER_WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent(d.text || '');
-  window.__draft = d;
+  const pend = await readPending();
+  if (!d && !pend) return;
+  const id = (d && d.id) || pend.id, phone = (d && d.phone) || (pend && pend.phone) || '', text = (d && d.text) || (pend && pend.text) || '';
+  let proof = !d;   // no draft means the screenshot was already stored
+  if (d) {
+    try {
+      const r = await TTL.trackOrder(id, phone);
+      if (!(r && r.ok)) return;
+      proof = !!r.proof; if (proof) localStorage.removeItem('ttl_paydraft');
+    } catch(e) { return; }
+  }
+  if (proof && !pend) return;
+  $('#orderId').textContent = id; $('#orderSummary').textContent = text;
+  $('#trackLink').href = 'track.html?id=' + encodeURIComponent(id);
+  $('#waSend').href = 'https://wa.me/' + String(OWNER_WHATSAPP).replace(/\D/g, '') + '?text=' + encodeURIComponent(text);
+  window.__draft = { id, total: (d && d.total) || 0, text, phone };
   $('#orderGrid').hidden = true; $('#successView').hidden = false;
-  showPayment(d.id, d.total, 'ok');
+  if (proof) window.proofStored(); else showPayment(id, window.__draft.total, 'ok');
+  if (pend && pend.jobs && pend.jobs.length) {
+    const ps = $('#photoStatus'); ps.hidden = false; ps.className = 'photo-status busy';
+    let got = null; try { got = await TTL.photoCount(id); } catch(e) {}
+    if (got != null && got >= pend.jobs.length) { await clearPending(); ps.hidden = true; return; }
+    uploadAll(id, pend.jobs, text, ps);
+  }
 })();
