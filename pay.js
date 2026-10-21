@@ -5,7 +5,7 @@ function showPayment(id, total, status) {
   host.hidden = false;
   const pend = status === 'unknown' ? '<p class="pay-st err">We could not confirm your order with the shop yet. It is saved and will be sent when you are online. Keep this ID.</p>' : '';
   host.innerHTML = pend + `<b>Pay by UPI</b><div class="pay-amt">${rupee(total)}</div>
-    <p style="margin:.2rem 0;padding:.4rem .6rem;background:#fbe9e7;border:1px solid #7a1f1f;border-radius:8px;color:#7a1f1f;font-weight:700">DEMO - don't pay. This is a fake-data preview. Payee: <b>KADIYAM NIHARIKA SREE</b></p>
+    <p style="margin:.2rem 0">Payee: <b>KADIYAM NIHARIKA SREE</b></p>
     <img class="qr" src="qr-pay.jpg" alt="Payment QR (preview)">
     <p style="margin:.4rem 0">Then upload your payment screenshot:</p>
     <input type="file" id="proofFile" accept="image/*"><button type="button" class="btn" id="proofBtn">Upload screenshot</button>
