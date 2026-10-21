@@ -8,7 +8,7 @@
     a.className = 'card';
     a.dataset.item = p.name; a.dataset.price = p.price; a.dataset.image = p.image || '';
     const imgWrap = document.createElement('div'); imgWrap.className = 'card-img';
-    const img = document.createElement('img'); img.src = p.image || 'logo.jpg'; img.alt = p.name; img.loading = 'lazy';
+    const img = document.createElement('img'); img.src = p.image || '12-logo.jpg'; img.alt = p.name; img.loading = 'lazy';
     imgWrap.appendChild(img);
     if (p.badge) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = p.badge; imgWrap.appendChild(b); }
     const body = document.createElement('div'); body.className = 'card-body';
