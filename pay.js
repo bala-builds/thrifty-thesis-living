@@ -5,8 +5,8 @@ function showPayment(id, total, status) {
   host.hidden = false;
   const pend = status === 'unknown' ? '<p class="pay-st err">We could not confirm your order with the shop yet. It is saved and will be sent when you are online. Keep this ID.</p>' : '';
   host.innerHTML = pend + `<b>Pay by UPI</b><div class="pay-amt">${rupee(total)}</div>
-    <p style="margin:.2rem 0">PREVIEW ONLY: this is a demo. Do not pay. In the real store the QR is shown clearly here.  Payee: <b>KADIYAM NIHARIKA SREE</b></p>
-    <div style="position:relative;display:inline-block"><img class="qr" src="qr-pay.jpg" alt="DEMO ONLY QR" style="opacity:.35;filter:blur(4px);pointer-events:none"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:800 1.3rem sans-serif;color:#7a1f1f;transform:rotate(-12deg)">PREVIEW<br>DO NOT PAY</div></div>
+    <p style="margin:.2rem 0;padding:.4rem .6rem;background:#fbe9e7;border:1px solid #7a1f1f;border-radius:8px;color:#7a1f1f;font-weight:700">DEMO - don't pay. This is a fake-data preview. Payee: <b>KADIYAM NIHARIKA SREE</b></p>
+    <img class="qr" src="qr-pay.jpg" alt="Payment QR (preview)">
     <p style="margin:.4rem 0">Then upload your payment screenshot:</p>
     <input type="file" id="proofFile" accept="image/*"><button type="button" class="btn" id="proofBtn">Upload screenshot</button>
     <div class="pay-st" id="proofSt" aria-live="polite">Payment pending verification: we confirm your order only after we check your payment.</div>`;
