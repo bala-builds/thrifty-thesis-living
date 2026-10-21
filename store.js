@@ -59,13 +59,17 @@ const TTL = window.TTL = (() => {
     try { const c = JSON.parse(localStorage.getItem(CACHE_KEY)); if (c && c.products) return c; } catch(e) {}
     return null;
   }
+  function csOn(content) { return !!(content && String(content.coming_soon) === 'on'); }
+  function applyCs(content) { try { document.documentElement.dataset.cs = csOn(content) ? 'on' : 'off'; } catch(e) {} }
   function writeCache(data) {
+    applyCs(data.content);
     try { localStorage.setItem(CACHE_KEY, JSON.stringify({products:data.products, content:data.content, features:data.features||null, at:Date.now()})); } catch(e) {}
   }
 
   // resolves fast with cache/defaults, then revalidates in the background
   async function load({onRefresh} = {}) {
     const cached = readCache();
+    applyCs(cached && cached.content);
     const first = cached || TTL_DEFAULTS;
     if (TTL_API) {
       apiGet({action:'getData'}).then(data => {
@@ -104,12 +108,37 @@ const TTL = window.TTL = (() => {
     catch(e) { const q = queue(); q.push(item); saveQueue(q); return {queued:true}; }
   }
 
+  // Fresh read of the shop state (never the cache). known=false means we could not check.
+  async function freshState() {
+    try { const d = await apiGet({action:'getData'}); if (d && d.ok) { writeCache(d); return { known: true, on: csOn(d.content) }; } } catch(e) {}
+    return { known: false, on: false };
+  }
+  function comingSoon() { const c = readCache(); return csOn(c && c.content); }
+
+  // Place an order and read the shop's answer. status: accepted | refused | unknown
+  async function submitOrderConfirmed(fields) {
+    const item = { action: 'submitOrder', ...fields, _at: new Date().toISOString() };
+    try {
+      const d = await postJSON(item);
+      if (d && d.ok) return { status: 'accepted' };
+      return { status: 'refused', paused: /paused/i.test((d && d.error) || ''), error: (d && d.error) || 'refused' };
+    } catch(e) { return { status: 'unknown' }; }
+  }
+  // Keep an order we could not confirm, to retry later with the same order id (held, never deleted).
+  function holdOrder(fields) { const q = queue(); q.push({ action: 'submitOrder', ...fields, _at: new Date().toISOString() }); saveQueue(q); }
+
   async function flushQueue() {
     const q = queue(); if (!q.length || !TTL_API) return 0;
+    if (comingSoon()) return 0; // ordering paused: hold queued orders, do not send or delete
     const remaining = [];
     let sent = 0;
     for (const item of q) {
-      try { await postOnce(item); sent++; } catch(e) { remaining.push(item); }
+      try {
+        if (item.action === 'submitOrder') {
+          const d = await postJSON(item);
+          if (d && d.ok) sent++; else remaining.push(item);   // refused: keep held
+        } else { await postOnce(item); sent++; }
+      } catch(e) { remaining.push(item); }
     }
     saveQueue(remaining);
     return sent;
@@ -142,7 +171,38 @@ const TTL = window.TTL = (() => {
     c.design = (Array.isArray(c.design) ? c.design : []).map(x => String(x).trim()).filter(Boolean);
     c.photos = Math.max(0, Math.min(10, Number(c.photos) || 0));
     c.name = Number(c.name) || 0;
+    c.book = normBook(c.book);
+    if (c.book) { c.photos = c.book.options.reduce((m, o) => Math.max(m, o.images), 0); c.photoReq = 1; }
     return c;
+  }
+
+  // Memory-book model: admin sets images per page and the allowed total-image options, each with its own final price.
+  // pages = ceil(images / per_page); a book needs at least MIN_PAGES pages. Anything incomplete is listed in issues
+  // and is NOT offered; it never falls back to the old fixed price.
+  const MIN_PAGES = 4, MAX_IMAGES = 60;
+  function normBook(b) {
+    if (!b || typeof b !== 'object') return null;
+    const per = Math.floor(Number(b.per_page));
+    const out = { per_page: per > 0 ? per : 0, options: [], issues: [] };
+    if (!(per > 0)) out.issues.push('Images per page is not set');
+    (Array.isArray(b.options) ? b.options : []).forEach(o => {
+      const images = Math.floor(Number(o && o.images)), price = Number(o && o.price);
+      if (!(images > 0) || images > MAX_IMAGES) { out.issues.push('Invalid image count: ' + (o && o.images)); return; }
+      if (!(price > 0)) { out.issues.push(images + ' images: price not set'); return; }
+      if (!(per > 0)) return;
+      const pages = Math.ceil(images / per);
+      if (pages < MIN_PAGES) { out.issues.push(images + ' images = ' + pages + ' page' + (pages === 1 ? '' : 's') + ' (minimum ' + MIN_PAGES + ')'); return; }
+      out.options.push({ images, price, pages });
+    });
+    out.options.sort((a, z) => a.images - z.images);
+    if (!out.options.length) out.issues.push('No usable options');
+    out.ok = out.options.length > 0;
+    return out;
+  }
+  function bookFor(name) {
+    const c = readCache() || TTL_DEFAULTS;
+    const p = (c.products || []).find(x => x.name === name);
+    return p ? customCfg(p).book : null;
   }
 
   // shrink a photo on the device before upload (about 1600px JPEG)
@@ -177,14 +237,21 @@ const TTL = window.TTL = (() => {
     }
     throw last || new Error('upload failed');
   }
+  // Payment proof upload adapter (swap this one function to change storage backend)
+  async function uploadProof(fields) {
+    const d = await postJSON({ action: 'uploadProof', ...fields });
+    if (!(d && d.ok)) throw new Error((d && d.error) || 'upload failed');
+    return d;
+  }
   async function photoCount(order_id) { const d = await apiGet({action:'photoCount', order_id}); return d && d.ok ? d.count : null; }
   async function trackOrder(order_id, phone) { return apiGet({action:'trackOrder', order_id, phone}); }
   async function adminSetStatus(token, order_id, fields) { return postJSON({action:'adminSetStatus', token, order_id, ...fields}); }
   async function adminGetPhoto(token, file_id) { return apiGet({action:'adminGetPhoto', token, file_id}); }
 
+  applyCs((readCache() || {}).content);
   addEventListener('online', () => flushQueue());
 
   return { load, refresh, submit, flushQueue, queue, admin, adminList, adminListProducts, adminGetUpload,
-           features, customCfg, shrinkImage, uploadPhoto, photoCount, trackOrder, adminSetStatus, adminGetPhoto,
+           features, customCfg, normBook, bookFor, MIN_PAGES, shrinkImage, uploadPhoto, uploadProof, freshState, comingSoon, submitOrderConfirmed, holdOrder, photoCount, trackOrder, adminSetStatus, adminGetPhoto,
            ownerWhatsApp(content) { return (content && content.whatsapp) || TTL_DEFAULTS.content.whatsapp; } };
 })();
