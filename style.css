@@ -455,3 +455,17 @@ a{color:inherit;text-decoration:none}
 .footer-tag-small{font-family:'Jost',sans-serif;font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-soft);margin-top:2px}
 .footer-sub{color:rgba(250,246,236,.75);font-size:.95rem;margin:6px 0 18px}
 .footer .btn-gold{display:inline-block;margin-bottom:28px}
+
+/* ---- Coming soon mode (html[data-cs=on]) ---- */
+html[data-cs="on"]:not([data-admin]) .add-btn, html[data-cs="on"]:not([data-admin]) .pick-add, html[data-cs="on"]:not([data-admin]) .stepper,
+html[data-cs="on"]:not([data-admin]) .cart-btn, html[data-cs="on"]:not([data-admin]) #orderForm, html[data-cs="on"]:not([data-admin]) #drawer,
+html[data-cs="on"]:not([data-admin]) .order-total, html[data-cs="on"]:not([data-admin]) .sum-total, html[data-cs="on"]:not([data-admin]) #sumLines { display:none !important; }
+html[data-cs="on"]:not([data-admin]) .price, html[data-cs="on"]:not([data-admin]) .pick-price, html[data-cs="on"]:not([data-admin]) .sline-price, html[data-cs="on"]:not([data-admin]) .li-price { font-size:0 !important; }
+html[data-cs="on"]:not([data-admin]) .price::after, html[data-cs="on"]:not([data-admin]) .pick-price::after { content:'Coming soon'; font-size:1rem; font-style:italic; opacity:.85; }
+.cs-panel{max-width:560px;margin:3rem auto;padding:2rem 1.5rem;text-align:center;border:1px solid var(--line,#d9d3bf);border-radius:18px;background:#fffdf5}
+.cs-panel h2{font-family:var(--serif);margin:0 0 .5rem}
+.pay-block{margin:1.2rem 0;padding:1rem;border:1px solid var(--line,#d9d3bf);border-radius:14px;background:#fffdf5;text-align:center}
+.pay-block img.qr{width:min(260px,70vw);height:auto;border-radius:12px;display:block;margin:.6rem auto}
+.pay-block .pay-amt{font-size:1.35rem;font-weight:700}
+.pay-block .pay-st{margin-top:.6rem;font-size:.92rem}
+.pay-block .pay-st.ok{color:#2E4A39}.pay-block .pay-st.err{color:#9a2b2b}
