@@ -1015,7 +1015,7 @@ function waMsg(r, kind) {
   const n = (r.name || '').split(' ')[0] || 'there';
   const id = r.order_id;
   const t = {
-    Confirmed: `Hi ${n}, this is Thrifty Thesis Living. Your order ${id} is confirmed and we are starting on it. We will message you when it is ready.`,
+    Confirmed: `Your order ${id} has been confirmed. Thank you for ordering from Thrifty Thesis Living!`,
     Ready: `Hi ${n}, your order ${id} from Thrifty Thesis Living is ready. When is a good time to deliver it?`,
     Delivered: `Hi ${n}, your order ${id} has been delivered. Thank you for ordering from Thrifty Thesis Living! We would love to hear how you liked it.`,
   };
@@ -1043,9 +1043,10 @@ function buildControls(r) {
   };
   row.append(sel, pay, save);
   const wa = document.createElement('div'); wa.className = 'wa-row';
-  ['Confirmed','Ready','Delivered'].forEach(k => {
+  const _isConf = (r.status || 'New') === 'Confirmed';
+  (_isConf ? ['Confirmed','Ready','Delivered'] : ['Ready','Delivered']).forEach(k => {
     const a = document.createElement('a'); a.className = 'btn wa'; a.target = '_blank'; a.rel = 'noopener';
-    a.href = waMsg(r, k); a.textContent = 'WhatsApp: ' + k; wa.appendChild(a);
+    a.href = waMsg(r, k); a.textContent = k === 'Confirmed' ? 'Send confirmation on WhatsApp' : 'WhatsApp: ' + k; wa.appendChild(a);
   });
   const note = document.createElement('div'); note.className = 'ctl-note';
   note.textContent = 'WhatsApp buttons open a ready message to the customer. You press send.';
