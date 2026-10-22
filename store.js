@@ -269,3 +269,12 @@ const TTL = window.TTL = (() => {
            features, customCfg, normBook, bookFor, MIN_PAGES, shrinkImage, uploadPhoto, uploadProof, freshState, comingSoon, submitOrderConfirmed, holdOrder, photoCount, trackOrder, adminSetStatus, adminGetPhoto,
            ownerWhatsApp(content) { return (content && content.whatsapp) || TTL_DEFAULTS.content.whatsapp; } };
 })();
+
+/* ttl-cs-price-redact: while Coming soon is on, public pages render no price text (the CSS label is the only price content). Admin sessions are unaffected. */
+(function(){
+  var SEL='.price,.pick-price,.sline-price,.li-price';
+  function active(){ try { return TTL.comingSoon() && !document.documentElement.hasAttribute('data-admin'); } catch(e){ return false; } }
+  function clean(){ if(!active()) return; document.querySelectorAll(SEL).forEach(function(e){ if(e.textContent!=='') e.textContent=''; }); }
+  function start(){ clean(); new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-cs']}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
