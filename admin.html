@@ -322,8 +322,8 @@ table.inv-tbl .r{text-align:right}
     <!-- PRODUCTS -->
     <section id="page-products">
       <div class="card" style="margin-bottom:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="csToggle" style="width:20px;height:20px"> Coming soon mode (whole store)</label>
-        <span class="sub" id="csHint">OFF: prices and ordering are visible. ON: all prices show "Coming soon" and ordering is disabled. Nothing is deleted.</span>
+        <label style="display:flex;align-items:center;gap:10px;font-weight:600"><input type="checkbox" id="csToggle" style="width:20px;height:20px"> Accept orders</label>
+        <span class="sub" id="csHint">ON: prices and ordering are visible. OFF: all prices show "Coming soon" and ordering is disabled. Nothing is deleted.</span>
         <span class="sub" id="csStatus" aria-live="polite"></span>
       </div>
       <div class="split">
@@ -865,18 +865,24 @@ $('#saveContentBtn').onclick = async () => {
   } catch(e) { status($('#contentStatus'), 'Save failed: ' + e.message, 'err'); toast('Content save failed — ' + e.message, 'err'); }
 };
 
-// ---------- Coming soon toggle ----------
+// ---------- Accept orders toggle (stored as coming_soon: ON = not accepting) ----------
 (function(){
   const cb = document.getElementById('csToggle'); if (!cb) return;
-  const cur = () => String(((window.content || (typeof content !== 'undefined' && content)) || {}).coming_soon || '') === 'on';
-  setInterval(() => { if (document.activeElement !== cb && !cb.dataset.busy) { try { cb.checked = cur(); } catch(e){} } }, 1500);
+  const paused = () => String(((window.content || (typeof content !== 'undefined' && content)) || {}).coming_soon || '') === 'on';
+  setInterval(() => { if (document.activeElement !== cb && !cb.dataset.busy) { try { cb.checked = !paused(); } catch(e){} } }, 1500);
   cb.onchange = async () => {
-    const want = cb.checked ? 'on' : 'off', st = document.getElementById('csStatus');
-    if (!confirm(want === 'on' ? 'Turn ON Coming soon? All prices will be hidden and ordering stops for everyone.' : 'Turn OFF Coming soon? Prices and ordering come back.')) { cb.checked = !cb.checked; return; }
-    cb.dataset.busy = '1'; st.textContent = 'Saving…';
-    try { await TTL.admin('adminSetContent', token, { key: 'coming_soon', value: want }); await sleep(1500); if (typeof reloadContent === 'function') await reloadContent(); st.textContent = 'Saved: Coming soon is ' + want.toUpperCase(); }
+    const accept = cb.checked, want = accept ? 'off' : 'on', st = document.getElementById('csStatus');
+    if (!confirm(accept ? 'Start accepting orders? Prices and ordering will be visible to everyone.' : 'Stop accepting orders? All prices will show "Coming soon" and ordering stops for everyone.')) { cb.checked = !cb.checked; return; }
+    cb.dataset.busy = '1'; cb.disabled = true; st.textContent = 'Saving…';
+    try {
+      await TTL.admin('adminSetContent', token, { key: 'coming_soon', value: want });
+      let ok = false;
+      for (let i = 0; i < 6 && !ok; i++) { await sleep(1000); if (typeof reloadContent === 'function') await reloadContent(); ok = (paused() === (want === 'on')); }
+      if (!ok) throw new Error('the server did not confirm the change');
+      st.textContent = accept ? 'Saved ✓ Accepting orders' : 'Saved ✓ Not accepting orders';
+    }
     catch(e) { st.textContent = 'Save failed: ' + e.message; cb.checked = !cb.checked; }
-    delete cb.dataset.busy;
+    cb.disabled = false; delete cb.dataset.busy;
   };
 })();
 
