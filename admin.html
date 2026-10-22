@@ -730,6 +730,7 @@ async function uploadPhoto(f, p, imgEl, drop) {
 
 // ---------- save / delete ----------
 const saveBtnHTML = () => $('#saveBtn').dataset.html || ($('#saveBtn').dataset.html = $('#saveBtn').innerHTML);
+saveBtnHTML();
 function setBusy(b, label) {
   $('#saveBtn').disabled = b; $('#deleteBtn').disabled = b;
   $('#saveBtn').innerHTML = b ? (label || 'Saving…') : saveBtnHTML();
