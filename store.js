@@ -3,7 +3,7 @@
 // instant paint, queues order/query submissions offline, posts them when possible.
 // Works with zero config: falls back to built-in demo data until TTL_API is set.
 
-const TTL_API = 'https://script.google.com/macros/s/AKfycbzbLcVAGTcWJmLG57OjvCH7_Webl8JF8VTyCHZnXQrFZgk7BCYo0Tnm3mM9tKUQ5Umv8w/exec'; // <- paste the deployed Apps Script /exec URL here
+const TTL_API = 'https://thrifty-thesis-api.contact-invgen.workers.dev'; // <- paste the deployed Apps Script /exec URL here
 
 const TTL_DEFAULTS = {
   products: [
