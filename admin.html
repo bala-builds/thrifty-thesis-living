@@ -586,7 +586,7 @@ function renderEdit() {
   rm.onclick = () => { p.image = ''; img.src = '12-logo.jpg'; };
   cur.append(img, rm);
   const drop = document.createElement('div'); drop.className = 'drop';
-  drop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><b>Upload photo</b><span>PNG, JPG or WebP (Max 5MB)</span>';
+  drop.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg><b>Upload photo</b><span>PNG, JPG or WebP</span>';
   const fileInp = document.createElement('input'); fileInp.type = 'file'; fileInp.accept = 'image/png,image/jpeg,image/webp'; fileInp.style.display = 'none';
   drop.onclick = () => fileInp.click();
   fileInp.onchange = () => uploadPhoto(fileInp.files[0], p, img, drop);
@@ -708,7 +708,6 @@ function resizeImage(file, maxDim, quality) {
 }
 async function uploadPhoto(f, p, imgEl, drop) {
   if (!f) return;
-  if (f.size > 5 * 1024 * 1024) { status($('#prodStatus'), 'Photo is over 5MB — pick a smaller one.', 'err'); return; }
   drop.querySelector('b').textContent = 'Uploading…';
   try {
     const b64 = await resizeImage(f, 1200, 0.82);
