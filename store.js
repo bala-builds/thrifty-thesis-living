@@ -3,7 +3,7 @@
 // instant paint, queues order/query submissions offline, posts them when possible.
 // Works with zero config: falls back to built-in demo data until TTL_API is set.
 
-const TTL_API = 'https://script.google.com/macros/s/AKfycbzbLcVAGTcWJmLG57OjvCH7_Webl8JF8VTyCHZnXQrFZgk7BCYo0Tnm3mM9tKUQ5Umv8w/exec'; // <- paste the deployed Apps Script /exec URL here
+const TTL_API = 'https://thrifty-thesis-api.contact-invgen.workers.dev'; // <- paste the deployed Apps Script /exec URL here
 
 const TTL_DEFAULTS = {
   products: [
@@ -268,4 +268,13 @@ const TTL = window.TTL = (() => {
   return { load, refresh, submit, flushQueue, queue, admin, adminList, adminListProducts, adminGetUpload,
            features, customCfg, normBook, bookFor, MIN_PAGES, shrinkImage, uploadPhoto, uploadProof, freshState, comingSoon, submitOrderConfirmed, holdOrder, photoCount, trackOrder, adminSetStatus, adminGetPhoto,
            ownerWhatsApp(content) { return (content && content.whatsapp) || TTL_DEFAULTS.content.whatsapp; } };
+})();
+
+/* ttl-cs-price-redact: while Coming soon is on, public pages render no price text (the CSS label is the only price content). Admin sessions are unaffected. */
+(function(){
+  var SEL='.price,.pick-price,.sline-price,.li-price';
+  function active(){ try { return TTL.comingSoon() && !document.documentElement.hasAttribute('data-admin'); } catch(e){ return false; } }
+  function clean(){ if(!active()) return; document.querySelectorAll(SEL).forEach(function(e){ if(e.textContent!=='') e.textContent=''; }); }
+  function start(){ clean(); new MutationObserver(clean).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-cs']}); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
