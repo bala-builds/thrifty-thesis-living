@@ -741,24 +741,33 @@ async function saveProduct(p, msg) {
   if (isNew) products.push(p); else Object.assign(prev, p);
   renderList(); renderEdit();
   setBusy(true); status($('#prodStatus'), 'Saving…');
+  let savedOK = false;
   try {
     const confirmed = await adminWrite('adminSaveProduct', p, async () => {
       const r = await TTL.adminListProducts(token);
-      return r && r.ok && r.products.some(x => String(x.id) === String(p.id) && String(x.name) === String(p.name));
+      return r && r.ok && r.products.some(x => String(x.id) === String(p.id) && String(x.name) === String(p.name) && String(x.image || '') === String(p.image || ''));
     });
+    const sentImage = p.image, sentName = p.name;
     await reloadProducts();
+    if (confirmed === false || !products.some(x => String(x.id) === String(p.id) && String(x.name) === String(sentName) && String(x.image || '') === String(sentImage || ''))) {
+      throw new Error('the server did not confirm the save. Your changes are still on screen - press Save again');
+    }
     selected = products.find(x => x.id === p.id) || null;
     renderList(); renderEdit();
     status($('#prodStatus'), msg || 'Saved ✓', 'ok');
     toast(msg || (isNew ? 'Product added successfully' : 'Saved ✓'));
-    if (confirmed === false) toast('Saved — the list may take a few seconds to catch up');
+    savedOK = true;
   } catch(e) {
-    if (isNew) products = products.filter(x => x.id !== p.id);
-    else if (prevClone) Object.assign(prev, prevClone);
     renderList(); renderEdit();
     status($('#prodStatus'), 'Save failed: ' + e.message, 'err');
-    toast('Save failed — ' + e.message, 'err');
-  } finally { setBusy(false); }
+    toast('Save failed - ' + e.message, 'err');
+  } finally {
+    setBusy(false);
+    if (savedOK) {
+      const b = $('#saveBtn'); b.disabled = true; b.textContent = 'Saved ✓';
+      setTimeout(() => { b.innerHTML = saveBtnHTML(); b.disabled = false; }, 2200);
+    }
+  }
 }
 $('#saveBtn').onclick = () => {
   if (!selected) { status($('#prodStatus'), 'Select a product first.', 'err'); return; }
